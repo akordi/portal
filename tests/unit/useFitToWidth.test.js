@@ -21,7 +21,7 @@ function mountSheet({ available, baseFontSize = ref(1), minScale = 0.7 }) {
     { attachTo: document.body }
   );
   const p = wrapper.find('p').element;
-  const renderedPx = () => PARENT_FONT_PX * parseFloat(p.style.fontSize);
+  const renderedPx = () => PARENT_FONT_PX * Number.parseFloat(p.style.fontSize);
 
   Object.defineProperty(p, 'clientWidth', { get: () => box.available });
   vi.spyOn(window, 'getComputedStyle').mockImplementation((node) => ({

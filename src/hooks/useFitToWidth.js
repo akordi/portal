@@ -2,7 +2,7 @@ import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 
 const RESIZE_DEBOUNCE_MS = 150;
 
-const fontPx = (node) => parseFloat(getComputedStyle(node).fontSize);
+const fontPx = (node) => Number.parseFloat(getComputedStyle(node).fontSize);
 
 function contentWidth(el) {
   const range = document.createRange();
