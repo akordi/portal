@@ -216,6 +216,39 @@ describe('SongView transposed indicator', () => {
   });
 });
 
+describe('SongView lyrics auto-fit', () => {
+  it('gives the stylesheet the longest line length and the chosen font size', async () => {
+    const wrapper = await mountView(0);
+
+    const style = wrapper.find('p.pre').attributes('style');
+    expect(style).toContain('--lyrics-columns: 28');
+    expect(style).toContain('--lyrics-font-size: 1.0em');
+  });
+
+  const mountWithFlag = async (lyricsAutoFitEnabled) => {
+    getSong.mockResolvedValue({ data: { ...song } });
+    getSongPreferences.mockResolvedValue({ transposeOffset: 0 });
+    const wrapper = mount(SongView, {
+      global: { provide: { appConfig: { lyricsAutoFitEnabled } } },
+    });
+    await flushPromises();
+    return wrapper;
+  };
+
+  it('fits the sheet when the flag is on', async () => {
+    const wrapper = await mountWithFlag('true');
+
+    expect(wrapper.find('.lyrics-fit p.pre').exists()).toBe(true);
+  });
+
+  it('leaves the sheet at its chosen size when the flag is off', async () => {
+    const wrapper = await mountWithFlag('false');
+
+    expect(wrapper.find('p.pre').exists()).toBe(true);
+    expect(wrapper.find('.lyrics-fit').exists()).toBe(false);
+  });
+});
+
 describe('SongView head tags', () => {
   // useHead() must run synchronously in setup() so it can inject() the
   // per-request head. Calling it after the song fetch resolves falls back to

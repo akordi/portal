@@ -24,6 +24,8 @@ import ChordSvg from '@/components/ChordSvg.vue';
 import siteOrigin from '@/utils/siteOrigin';
 import SongTags from '@/components/SongTags.vue';
 import songLink from '@/utils/songLink';
+import configBool from '@/utils/configBool';
+import longestLineLength from '@/utils/longestLineLength';
 import { listTexts } from '@/utils/texts';
 import { youtubeId } from '@/utils/chordSync';
 import { hasPlayableChords } from '@/utils/chordName';
@@ -162,6 +164,14 @@ const segments = computed(() => item.value.chordTimeline?.segments ?? []);
 // A song is playable only with a resolvable video AND at least one chord segment.
 const playable = computed(() => !!youtubeId(videoUrl.value) && hasPlayableChords(segments.value));
 const fontSize = ref(1);
+
+const lyricsAutoFit = configBool(appConfig?.lyricsAutoFitEnabled);
+// Inputs for the CSS that shrinks the sheet to fit narrow screens.
+const lyricsStyle = computed(() => ({
+  '--lyrics-font-size': `${fontSize.value.toFixed(1)}em`,
+  '--lyrics-columns': Math.max(1, longestLineLength(item.value.bodyWithMarkup)),
+}));
+
 const offsetFormatted = computed(() => {
   if (bodyTransposedIndex.value > 0) {
     return `+${bodyTransposedIndex.value}`;
@@ -702,6 +712,7 @@ onUnmounted(() => {
 });
 </script>
 <style>
+/* Fallback for lines too long to auto-fit. */
 #song-view-form .lx-main {
   overflow-x: auto;
 }
@@ -709,6 +720,28 @@ onUnmounted(() => {
 #song-view-form .pre {
   white-space: pre;
   font-family: monospace;
+  font-size: var(--lyrics-font-size);
+}
+
+/* Lyric lines can't wrap (chords must stay over their syllables), so shrink
+   the font until the longest line fits, down to 0.7x. A monospace glyph is
+   about 0.6em wide. Pure CSS, so the server-rendered page is already fitted. */
+.lyrics-fit {
+  container-type: inline-size;
+}
+@supports (width: 1cqw) {
+  #song-view-form .lyrics-fit .pre {
+    font-size: clamp(
+      0.7 * var(--lyrics-font-size),
+      100cqw / (var(--lyrics-columns) * 0.602),
+      var(--lyrics-font-size)
+    );
+  }
+}
+
+/* Only the custom footer slot is used; drop the gaps around the empty rows. */
+#song-view-form .lx-form-grid-footer {
+  row-gap: 0;
 }
 
 @media (max-width: 600px) {
@@ -945,7 +978,9 @@ onUnmounted(() => {
       <!-- Lyrics/chord sheet: shown in read mode and kept below the player in
            play-along mode so you can still follow the words while playing. -->
       <LxSection id="body">
-        <p class="pre" v-html="item.bodyWithMarkup" :style="{ fontSize: fontSize + 'em' }"></p>
+        <div :class="{ 'lyrics-fit': lyricsAutoFit }">
+          <p class="pre" v-html="item.bodyWithMarkup" :style="lyricsStyle"></p>
+        </div>
       </LxSection>
     </LxForm>
     <section class="song-related" v-if="relatedItems.length > 0">
