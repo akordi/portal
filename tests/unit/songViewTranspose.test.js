@@ -216,6 +216,27 @@ describe('SongView transposed indicator', () => {
   });
 });
 
+describe('SongView lyrics auto-fit visibility', () => {
+  it('keeps the sheet hidden until the auto-fit measurement settles, then reveals it', async () => {
+    getSong.mockResolvedValue({ data: { ...song } });
+    getSongPreferences.mockResolvedValue({ transposeOffset: 0 });
+    const wrapper = mount(SongView);
+
+    // Before anything has flushed, the sheet must not already be shown at
+    // its un-corrected size — showing it, then shrinking it once the real
+    // width is known, is exactly the layout shift this guards against.
+    expect(wrapper.find('p.pre').attributes('style')).toContain('visibility: hidden');
+
+    await flushPromises();
+
+    // Once the fit has run (there's no real layout to measure against in
+    // jsdom, so this exercises the early-return path), the sheet must still
+    // end up visible — getting stuck hidden forever would be worse than the
+    // shift this is meant to avoid.
+    expect(wrapper.find('p.pre').attributes('style')).toContain('visibility: visible');
+  });
+});
+
 describe('SongView head tags', () => {
   // useHead() must run synchronously in setup() so it can inject() the
   // per-request head. Calling it after the song fetch resolves falls back to
