@@ -1,8 +1,7 @@
 <script setup>
 import { LxTile } from '@akordi/lx-ui';
-import { onMounted, ref } from 'vue';
+import { onMounted } from 'vue';
 
-import HomeSearch from '@/components/HomeSearch.vue';
 import useAuthStore from '@/stores/useAuthStore';
 import useDashboardStore from '@/stores/useDashboardStore';
 import songLink from '@/utils/songLink';
@@ -11,26 +10,23 @@ import { useI18n } from 'vue-i18n';
 
 const authStore = useAuthStore();
 const dashboardStore = useDashboardStore();
-// The server already knows the real total (see ssr/prefetch.js) and renders it directly, so the
-// client only needs to fetch it itself as a fallback for the rare case prefetch didn't run.
-const songCount = ref(dashboardStore.songCountTotal ?? 0);
 const $t = useI18n().t;
 
 function featuredHeading(tag) {
   return tag.pageTitle || tag.title.charAt(0).toUpperCase() + tag.title.slice(1);
 }
 
-onMounted(async () => {
-  if (dashboardStore.songCountTotal === null) {
-    await dashboardStore.load();
+// The server prefetches the featured tags (see ssr/prefetch.js); load them here
+// only when that didn't happen, e.g. after client-side navigation.
+onMounted(() => {
+  if (!dashboardStore.loaded) {
+    dashboardStore.load();
   }
-  songCount.value = dashboardStore.songCountTotal;
 });
 </script>
 
 <template>
   <div>
-    <HomeSearch :song-count="songCount" />
     <section
       v-for="tag in dashboardStore.featuredTags"
       :key="tag.id"
