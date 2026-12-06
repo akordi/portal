@@ -59,3 +59,14 @@ html {
     margin: 0;
   }
 }
+/* Repeated taps (transpose, font size) must not double-tap zoom. Pinch still zooms. */
+html {
+  touch-action: manipulation;
+}
+
+/* iOS zooms the page when a focused field's text is under 16px. */
+@media (pointer: coarse) {
+  .lx {
+    --input-text-font-size: 16px;
+  }
+}
