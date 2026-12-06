@@ -24,12 +24,12 @@ import ChordSvg from '@/components/ChordSvg.vue';
 import siteOrigin from '@/utils/siteOrigin';
 import SongTags from '@/components/SongTags.vue';
 import songLink from '@/utils/songLink';
+import longestLineLength from '@/utils/longestLineLength';
 import { listTexts } from '@/utils/texts';
 import { youtubeId } from '@/utils/chordSync';
 import { hasPlayableChords } from '@/utils/chordName';
 import useAccountPreferencesStore from '@/stores/useAccountPreferencesStore';
 import useAuthStore from '@/stores/useAuthStore';
-import useFitToWidth from '@/hooks/useFitToWidth';
 import akordiAdminListService from '@/services/songbookService';
 import akordiService from '@/services/akordiService';
 import chordsService from '@/services/chordsService';
@@ -164,19 +164,10 @@ const segments = computed(() => item.value.chordTimeline?.segments ?? []);
 const playable = computed(() => !!youtubeId(videoUrl.value) && hasPlayableChords(segments.value));
 const fontSize = ref(1);
 
-// Lyric lines can't wrap (chords must stay over their syllables), so shrink
-// the sheet to fit narrow screens. Below the floor it scrolls horizontally
-// rather than going illegibly small.
-const LYRICS_MIN_FIT_SCALE = 0.7;
-const lyricsEl = ref(null);
-const { scale: lyricsFitScale, ready: lyricsFitted } = useFitToWidth(lyricsEl, {
-  baseFontSize: fontSize,
-  content: () => item.value.bodyWithMarkup,
-  minScale: LYRICS_MIN_FIT_SCALE,
-});
+// Inputs for the CSS that shrinks the sheet to fit narrow screens.
 const lyricsStyle = computed(() => ({
-  fontSize: `${(fontSize.value * lyricsFitScale.value).toFixed(3)}em`,
-  visibility: lyricsFitted.value ? 'visible' : 'hidden',
+  '--lyrics-font-size': `${fontSize.value.toFixed(1)}em`,
+  '--lyrics-columns': Math.max(1, longestLineLength(item.value.bodyWithMarkup)),
 }));
 
 const offsetFormatted = computed(() => {
@@ -727,6 +718,23 @@ onUnmounted(() => {
 #song-view-form .pre {
   white-space: pre;
   font-family: monospace;
+  font-size: var(--lyrics-font-size);
+}
+
+/* Lyric lines can't wrap (chords must stay over their syllables), so shrink
+   the font until the longest line fits, down to 0.7x. A monospace glyph is
+   about 0.6em wide. Pure CSS, so the server-rendered page is already fitted. */
+.lyrics-fit {
+  container-type: inline-size;
+}
+@supports (width: 1cqw) {
+  #song-view-form .pre {
+    font-size: clamp(
+      0.7 * var(--lyrics-font-size),
+      100cqw / (var(--lyrics-columns) * 0.602),
+      var(--lyrics-font-size)
+    );
+  }
 }
 
 /* Only the custom footer slot is used; drop the gaps around the empty rows. */
@@ -968,7 +976,9 @@ onUnmounted(() => {
       <!-- Lyrics/chord sheet: shown in read mode and kept below the player in
            play-along mode so you can still follow the words while playing. -->
       <LxSection id="body">
-        <p class="pre" ref="lyricsEl" v-html="item.bodyWithMarkup" :style="lyricsStyle"></p>
+        <div class="lyrics-fit">
+          <p class="pre" v-html="item.bodyWithMarkup" :style="lyricsStyle"></p>
+        </div>
       </LxSection>
     </LxForm>
     <section class="song-related" v-if="relatedItems.length > 0">

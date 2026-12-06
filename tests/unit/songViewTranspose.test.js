@@ -216,24 +216,13 @@ describe('SongView transposed indicator', () => {
   });
 });
 
-describe('SongView lyrics auto-fit visibility', () => {
-  it('keeps the sheet hidden until the auto-fit measurement settles, then reveals it', async () => {
-    getSong.mockResolvedValue({ data: { ...song } });
-    getSongPreferences.mockResolvedValue({ transposeOffset: 0 });
-    const wrapper = mount(SongView);
+describe('SongView lyrics auto-fit', () => {
+  it('gives the stylesheet the longest line length and the chosen font size', async () => {
+    const wrapper = await mountView(0);
 
-    // Before anything has flushed, the sheet must not already be shown at
-    // its un-corrected size — showing it, then shrinking it once the real
-    // width is known, is exactly the layout shift this guards against.
-    expect(wrapper.find('p.pre').attributes('style')).toContain('visibility: hidden');
-
-    await flushPromises();
-
-    // Once the fit has run (there's no real layout to measure against in
-    // jsdom, so this exercises the early-return path), the sheet must still
-    // end up visible — getting stuck hidden forever would be worse than the
-    // shift this is meant to avoid.
-    expect(wrapper.find('p.pre').attributes('style')).toContain('visibility: visible');
+    const style = wrapper.find('p.pre').attributes('style');
+    expect(style).toContain('--lyrics-columns: 28');
+    expect(style).toContain('--lyrics-font-size: 1.0em');
   });
 });
 
