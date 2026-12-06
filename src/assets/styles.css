@@ -1,6 +1,8 @@
-/* Reserve the scrollbar so a momentarily short page can't shift the layout sideways. */
 html {
+  /* Reserve the scrollbar so a momentarily short page can't shift the layout sideways. */
   scrollbar-gutter: stable;
+  /* Repeated taps (transpose, font size) must not double-tap zoom. Pinch still zooms. */
+  touch-action: manipulation;
 }
 
 .lx-main-button .lx-logo img {

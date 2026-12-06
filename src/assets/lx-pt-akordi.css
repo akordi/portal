@@ -12,6 +12,13 @@
   --color-interactive-foreground: #ffffff;
 }
 
+/* iOS zooms the page when a focused field's text is under 16px. */
+@media (pointer: coarse) {
+  .lx {
+    --input-text-font-size: 16px;
+  }
+}
+
 .lx.lx-theme-dark {
   --color-brand: #607afb;
   --color-interactive-background: #607afb;
