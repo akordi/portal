@@ -63,14 +63,6 @@ export default {
     return http(serviceUrl).get('/api/v2/songs', { params });
   },
 
-  getSongsCount() {
-    const params = {
-      size: 0,
-      page: 0,
-    };
-    return http(serviceUrl).get('/api/v2/songs', { params });
-  },
-
   getSong(id) {
     return http(serviceUrl).get(`/api/v2/songs/${id}`);
   },

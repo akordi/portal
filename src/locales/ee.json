@@ -272,20 +272,14 @@
             "title": "Avaleht",
             "disclaimer": "Kogu siin leiduva sisu on mõeldud ainult õppeotstarbeks. Paljud siin leiduvaid laule on kasutajate interpretatsioonid ja võivad täpselt ei vasta originaalile. Kui siin on sinu laul ja sa ei taha, et teised seda õpiksid, või on tekkinud küsimusi või kommentaare, kirjuta info[at]akordi.lv.",
             "featuredLink": "Vaata laule",
-            "featuredSongs": "Populaarseimad:",
-            "search": {
-                "label": "Otsi laulu",
-                "placeholder": "Laul või esitaja",
-                "placeholderCount": "Otsi {songCount} laulu hulgast",
-                "button": "Otsi"
-            }
+            "featuredSongs": "Populaarseimad:"
         },
         "songs": {
             "title": "Laulude kataloog"
         },
         "songSearch": {
             "title": "Laulude otsing",
-            "description": "Kasutage otsingut ja leidke midagi mängida {songCount} akordid.ee laulu hulgast",
+            "description": "Kasutage otsingut ja leidke akordid.ee lauludest midagi mängimiseks",
             "search": {
                 "error": "Viga laulude otsimisel. Palun proovige hiljem uuesti."
             }

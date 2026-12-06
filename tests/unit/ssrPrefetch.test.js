@@ -8,10 +8,9 @@ import { createPinia } from 'pinia';
 // each starts from an empty module registry to get modules bound to its own.
 vi.hoisted(() => vi.resetModules());
 
-const { getSong, getSongsCount, getTag, getSongs, getFeaturedTags, getArtist } = vi.hoisted(() => ({
+const { getSong, getTag, getSongs, getFeaturedTags, getArtist } = vi.hoisted(() => ({
   getArtist: vi.fn(),
   getSong: vi.fn(),
-  getSongsCount: vi.fn(),
   getTag: vi.fn(),
   getSongs: vi.fn(),
   getFeaturedTags: vi.fn(),
@@ -21,7 +20,6 @@ vi.mock('@/services/akordiService', () => ({
   default: {
     parseUrl: (url) => Number.parseInt(url, 10),
     getSong,
-    getSongsCount,
     getTag,
     getSongs,
     getFeaturedTags,
@@ -129,25 +127,6 @@ describe('prefetchRoute for a song page', () => {
   });
 });
 
-describe('prefetchRoute for the dashboard', () => {
-  it('loads the song count into the dashboard store', async () => {
-    const pinia = createPinia();
-    getSongsCount.mockResolvedValue({ data: { totalElements: 12345 } });
-    getFeaturedTags.mockResolvedValue({ data: { content: [] } });
-
-    const prefetched = await prefetchRoute({
-      route: { name: 'dashboard', params: {} },
-      router,
-      pinia,
-      ssrContext: { status: 200, redirect: null },
-    });
-
-    expect(prefetched).toBe(true);
-    expect(useDashboardStore(pinia).songCountTotal).toBe(12345);
-    expect(pinia.state.value.dashboardStore.songCountTotal).toBe(12345);
-  });
-});
-
 describe('prefetchRoute for the dashboard featured tags', () => {
   const run = (pinia) =>
     prefetchRoute({
@@ -159,7 +138,6 @@ describe('prefetchRoute for the dashboard featured tags', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    getSongsCount.mockResolvedValue({ data: { totalElements: 1 } });
   });
 
   it('transfers the featured tags with the dashboard state', async () => {
@@ -174,9 +152,10 @@ describe('prefetchRoute for the dashboard featured tags', () => {
     ];
     getFeaturedTags.mockResolvedValue({ data: { content: featured } });
 
-    await run(pinia);
+    expect(await run(pinia)).toBe(true);
 
     expect(pinia.state.value.dashboardStore.featuredTags).toEqual(featured);
+    expect(pinia.state.value.dashboardStore.loaded).toBe(true);
   });
 
   it('renders the home page without banners when the featured call fails', async () => {
@@ -186,7 +165,7 @@ describe('prefetchRoute for the dashboard featured tags', () => {
     await run(pinia);
 
     expect(useDashboardStore(pinia).featuredTags).toEqual([]);
-    expect(useDashboardStore(pinia).songCountTotal).toBe(1);
+    expect(useDashboardStore(pinia).loaded).toBe(true);
   });
 });
 

@@ -3,23 +3,18 @@ import { ref } from 'vue';
 import akordiService from '@/services/akordiService';
 
 export default defineStore('dashboardStore', () => {
-  const songCountTotal = ref(null);
+  const loaded = ref(false);
   const featuredTags = ref([]);
 
-  async function loadFeatured() {
+  async function load() {
     try {
       featuredTags.value = (await akordiService.getFeaturedTags()).data.content || [];
     } catch {
       // Optional: the home page renders fine without banners.
       featuredTags.value = [];
     }
+    loaded.value = true;
   }
 
-  async function load() {
-    const [resp] = await Promise.all([akordiService.getSongsCount(), loadFeatured()]);
-    songCountTotal.value = resp.data.totalElements;
-    return songCountTotal.value;
-  }
-
-  return { songCountTotal, featuredTags, load };
+  return { loaded, featuredTags, load };
 });

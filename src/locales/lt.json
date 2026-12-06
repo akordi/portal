@@ -272,20 +272,14 @@
             "title": "Pradinis puslapis",
             "disclaimer": "Visas čia esančios medžiagos yra skirtos tik mokymosi tikslams. Daugelis čia esančių dainų yra vartotojų interpretacijos ir gali tiksliai neatitikti originalo. Jei čia yra tavo daina ir nenori, kad ją mokytųsi kiti, arba turi klausimų ar komentarų, rašyk į info[at]akordi.lv.",
             "featuredLink": "Žiūrėti dainas",
-            "featuredSongs": "Populiariausios:",
-            "search": {
-                "label": "Ieškoti dainos",
-                "placeholder": "Daina arba atlikėjas",
-                "placeholderCount": "Ieškok tarp {songCount} dainų",
-                "button": "Ieškoti"
-            }
+            "featuredSongs": "Populiariausios:"
         },
         "songs": {
             "title": "Dainų katalogas"
         },
         "songSearch": {
             "title": "Dainų paieška",
-            "description": "Naudokite paiešką ir raskite ką pagroti iš {songCount} akordai.lt dainų",
+            "description": "Naudokite paiešką ir raskite, ką pagroti iš akordai.lt dainų",
             "search": {
                 "error": "Klaida ieškant dainų. Prašome bandyti vėliau."
             }
