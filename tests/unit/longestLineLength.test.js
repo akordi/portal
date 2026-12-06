@@ -10,6 +10,10 @@ describe('longestLineLength', () => {
     expect(longestLineLength('<b>Am</b>  <b>F</b>\nRock &amp; roll')).toBe(11);
   });
 
+  it('ignores trailing whitespace but keeps leading and inner spaces', () => {
+    expect(longestLineLength('  Am   F      \r\nla  \t\n      ')).toBe(8);
+  });
+
   it('is 0 for a missing body', () => {
     expect(longestLineLength(undefined)).toBe(0);
     expect(longestLineLength('')).toBe(0);
