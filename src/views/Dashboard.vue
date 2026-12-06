@@ -17,7 +17,7 @@ function featuredHeading(tag) {
 }
 
 // The server prefetches the featured tags (see ssr/prefetch.js); load them here
-// only when that didn't happen, e.g. after client-side navigation.
+// only when that didn't happen, e.g. when the visitor arrived on another page.
 onMounted(() => {
   if (!dashboardStore.loaded) {
     dashboardStore.load();

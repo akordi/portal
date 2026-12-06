@@ -279,7 +279,7 @@
         },
         "songSearch": {
             "title": "Buscador de canciones",
-            "description": "Usa el buscador y encuentra algo para tocar entre las {songCount} canciones de akordi.es",
+            "description": "Usa el buscador y encuentra algo para tocar entre las canciones de akordi.es",
             "search": {
                 "error": "Error al buscar canciones. Por favor, inténtelo de nuevo más tarde."
             }

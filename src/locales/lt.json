@@ -279,7 +279,7 @@
         },
         "songSearch": {
             "title": "Dainų paieška",
-            "description": "Naudokite paiešką ir raskite ką pagroti iš {songCount} akordai.lt dainų",
+            "description": "Naudokite paiešką ir raskite, ką pagroti iš akordai.lt dainų",
             "search": {
                 "error": "Klaida ieškant dainų. Prašome bandyti vėliau."
             }

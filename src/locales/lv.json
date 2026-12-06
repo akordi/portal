@@ -279,7 +279,7 @@
         },
         "songSearch": {
             "title": "Dziesmu meklētājs",
-            "description": "Izmanto meklētāju un atrodi ko uzspēlēt kādā starp {songCount} akordi.lv dziesmām",
+            "description": "Izmanto meklētāju un atrodi, ko uzspēlēt no akordi.lv dziesmām",
             "search": {
                 "error": "Kļūda meklējot dziesmas. Lūdzu mēģiniet vēlāk."
             }

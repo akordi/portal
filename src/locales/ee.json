@@ -279,7 +279,7 @@
         },
         "songSearch": {
             "title": "Laulude otsing",
-            "description": "Kasutage otsingut ja leidke midagi mängida {songCount} akordid.ee laulu hulgast",
+            "description": "Kasutage otsingut ja leidke akordid.ee lauludest midagi mängimiseks",
             "search": {
                 "error": "Viga laulude otsimisel. Palun proovige hiljem uuesti."
             }
