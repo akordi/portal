@@ -80,6 +80,9 @@ function looksLikeStaticAsset(path) {
 // Mirrors window.config from index.html — read from env directly since this
 // drives the Vue app's own logic (createLx, router base, canonical URLs),
 // not just what gets displayed.
+// On unless explicitly switched off.
+const LYRICS_AUTO_FIT_ENABLED = process.env.LYRICS_AUTO_FIT_ENABLED !== 'false';
+
 function readConfig() {
   return {
     publicUrl: process.env.PUBLIC_URL || '/',
@@ -87,6 +90,7 @@ function readConfig() {
     authEnabled: process.env.AUTH_ENABLED === 'true',
     environment: process.env.ENVIRONMENT || 'production',
     defaultLanguage: process.env.DEFAULT_LANGUAGE || 'lv',
+    lyricsAutoFitEnabled: LYRICS_AUTO_FIT_ENABLED,
     gtagEnabled: false, // SSR never fires analytics
     gtagId: null,
     // Same internal portal-api URL the API proxy below uses — falls back to
@@ -111,6 +115,7 @@ function injectRuntimeConfig(template) {
     '{{HTML_LANG}}': htmlLang(process.env.DEFAULT_LANGUAGE),
     '{{ENVIRONMENT}}': process.env.ENVIRONMENT || 'production',
     '{{GTAG_ENABLED}}': process.env.GTAG_ENABLED || 'false',
+    '{{LYRICS_AUTO_FIT_ENABLED}}': String(LYRICS_AUTO_FIT_ENABLED),
     '{{GTAG_ID}}': process.env.GTAG_ID || '',
     '{{SERVICE_URL}}': process.env.SERVICE_URL || '/api',
   };

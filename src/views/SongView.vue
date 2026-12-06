@@ -24,6 +24,7 @@ import ChordSvg from '@/components/ChordSvg.vue';
 import siteOrigin from '@/utils/siteOrigin';
 import SongTags from '@/components/SongTags.vue';
 import songLink from '@/utils/songLink';
+import configBool from '@/utils/configBool';
 import longestLineLength from '@/utils/longestLineLength';
 import { listTexts } from '@/utils/texts';
 import { youtubeId } from '@/utils/chordSync';
@@ -164,6 +165,7 @@ const segments = computed(() => item.value.chordTimeline?.segments ?? []);
 const playable = computed(() => !!youtubeId(videoUrl.value) && hasPlayableChords(segments.value));
 const fontSize = ref(1);
 
+const lyricsAutoFit = configBool(appConfig?.lyricsAutoFitEnabled);
 // Inputs for the CSS that shrinks the sheet to fit narrow screens.
 const lyricsStyle = computed(() => ({
   '--lyrics-font-size': `${fontSize.value.toFixed(1)}em`,
@@ -728,7 +730,7 @@ onUnmounted(() => {
   container-type: inline-size;
 }
 @supports (width: 1cqw) {
-  #song-view-form .pre {
+  #song-view-form .lyrics-fit .pre {
     font-size: clamp(
       0.7 * var(--lyrics-font-size),
       100cqw / (var(--lyrics-columns) * 0.602),
@@ -976,7 +978,7 @@ onUnmounted(() => {
       <!-- Lyrics/chord sheet: shown in read mode and kept below the player in
            play-along mode so you can still follow the words while playing. -->
       <LxSection id="body">
-        <div class="lyrics-fit">
+        <div :class="{ 'lyrics-fit': lyricsAutoFit }">
           <p class="pre" v-html="item.bodyWithMarkup" :style="lyricsStyle"></p>
         </div>
       </LxSection>
