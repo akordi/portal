@@ -14,16 +14,7 @@ import {
   LxToolbar,
   LxToolbarGroup,
 } from '@akordi/lx-ui';
-import {
-  computed,
-  defineAsyncComponent,
-  inject,
-  nextTick,
-  onMounted,
-  onUnmounted,
-  ref,
-  watch,
-} from 'vue';
+import { computed, defineAsyncComponent, inject, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useHead } from '@vueuse/head';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
@@ -38,6 +29,7 @@ import { youtubeId } from '@/utils/chordSync';
 import { hasPlayableChords } from '@/utils/chordName';
 import useAccountPreferencesStore from '@/stores/useAccountPreferencesStore';
 import useAuthStore from '@/stores/useAuthStore';
+import useFitToWidth from '@/hooks/useFitToWidth';
 import akordiAdminListService from '@/services/songbookService';
 import akordiService from '@/services/akordiService';
 import chordsService from '@/services/chordsService';
@@ -172,73 +164,20 @@ const segments = computed(() => item.value.chordTimeline?.segments ?? []);
 const playable = computed(() => !!youtubeId(videoUrl.value) && hasPlayableChords(segments.value));
 const fontSize = ref(1);
 
-// Auto-fit: the sheet is pre/monospace so chords stay aligned over the right
-// syllables, which means long lines can't wrap — on a narrow phone a song
-// with ordinary-length lines can still run past the edge. Rather than block
-// that per viewport width, measure the longest rendered line against what's
-// actually available and shrink proportionally, only as much as needed.
-// `white-space: pre`/monospace means width scales ~linearly with font-size,
-// so one read-only measurement (see fitLyricsToWidth) is enough — no
-// iterative resize loop required.
+// Lyric lines can't wrap (chords must stay over their syllables), so shrink
+// the sheet to fit narrow screens. Below the floor it scrolls horizontally
+// rather than going illegibly small.
+const LYRICS_MIN_FIT_SCALE = 0.7;
 const lyricsEl = ref(null);
-const autoFitScale = ref(1);
-const AUTO_FIT_FLOOR = 0.7; // below this, legibility loses to width; let the
-// existing horizontal-scroll fallback (#song-view-form .lx-main) take over.
-// The sheet stays visibility:hidden (not display:none — still laid out and
-// measurable) until the auto-fit scale for the *current* content is known, so
-// the first thing a reader ever sees is already the corrected size instead of
-// a full-size flash that then shrinks — that flash was a real layout shift.
-const lyricsReady = ref(false);
-
-function fitLyricsToWidth() {
-  const el = lyricsEl.value;
-  if (!el) return;
-  try {
-    // Measure against the element's own box, not an ancestor (e.g. the
-    // scrollable .lx-main wrapper): lx-ui's compact-form grid sizes that box
-    // a little narrower than .lx-main itself, so an ancestor reads as more
-    // room than is actually there and under-shrinks the text by that gap.
-    const available = el.clientWidth;
-    if (!available) return;
-    // Read-only: derive the natural (fontSize.value-only, no auto-fit) width
-    // from current computed values rather than touching any style directly.
-    // em is relative to the parent's computed font-size, so that plus the
-    // currently rendered font-size (self-consistent with the current
-    // scrollWidth, whatever scale is actually painted right now) is enough
-    // to back it out — this function can run twice back to back (mount,
-    // then the watcher below, both reacting to the same content load), and
-    // dividing the current scrollWidth by autoFitScale's in-memory value
-    // directly, instead of the rendered font-size, read a stale scrollWidth
-    // against an already-updated ref in that case and oscillated between
-    // two wrong answers rather than converging.
-    const parentPx = parseFloat(getComputedStyle(el.parentElement).fontSize);
-    const currentRenderedPx = parseFloat(getComputedStyle(el).fontSize);
-    if (!parentPx || !currentRenderedPx) return;
-    const naturalWidth = el.scrollWidth * ((parentPx * fontSize.value) / currentRenderedPx);
-    const needed = available / naturalWidth;
-    autoFitScale.value = Number(Math.min(1, Math.max(AUTO_FIT_FLOOR, needed)).toFixed(3));
-  } finally {
-    // Reveal even when a guard above returned early (e.g. a genuinely
-    // zero-width box): showing the sheet un-corrected beats hiding it
-    // forever over an edge case the auto-fit can't measure.
-    lyricsReady.value = true;
-  }
-}
-
-const lyricsFontSize = computed(() => `${(fontSize.value * autoFitScale.value).toFixed(3)}em`);
-const lyricsVisibility = computed(() => (lyricsReady.value ? 'visible' : 'hidden'));
-
-let resizeTimeout = null;
-const handleWindowResize = () => {
-  clearTimeout(resizeTimeout);
-  resizeTimeout = setTimeout(fitLyricsToWidth, 150);
-};
-
-watch(
-  () => [item.value.bodyWithMarkup, fontSize.value],
-  () => nextTick(fitLyricsToWidth),
-  { flush: 'post' }
-);
+const { scale: lyricsFitScale, ready: lyricsFitted } = useFitToWidth(lyricsEl, {
+  baseFontSize: fontSize,
+  content: () => item.value.bodyWithMarkup,
+  minScale: LYRICS_MIN_FIT_SCALE,
+});
+const lyricsStyle = computed(() => ({
+  fontSize: `${(fontSize.value * lyricsFitScale.value).toFixed(3)}em`,
+  visibility: lyricsFitted.value ? 'visible' : 'hidden',
+}));
 
 const offsetFormatted = computed(() => {
   if (bodyTransposedIndex.value > 0) {
@@ -319,7 +258,6 @@ function artistLink(artist) {
 }
 
 function applyTranspose(offset) {
-  lyricsReady.value = false;
   bodyTransposedIndex.value = offset;
   item.value.bodyWithMarkup = chordsService.transpose(item.value.body, bodyTransposedIndex.value);
   hasChords.value = item.value.bodyWithMarkup?.indexOf('<b>') !== -1;
@@ -433,9 +371,6 @@ const addEventListeners = () => {
   // Resume scrolling after inactivity
   window.addEventListener('scroll', handleScrollRestart, { passive: true });
   eventListeners.push({ event: 'scroll', handler: handleScrollRestart });
-  // Re-fit the lyrics sheet on rotate/resize — available width changed.
-  window.addEventListener('resize', handleWindowResize, { passive: true });
-  eventListeners.push({ event: 'resize', handler: handleWindowResize });
 };
 // Remove all event listeners
 const removeEventListeners = () => {
@@ -443,7 +378,6 @@ const removeEventListeners = () => {
     window.removeEventListener(event, handler);
   });
   eventListeners.length = 0;
-  clearTimeout(resizeTimeout);
 };
 
 watch(autoScrollerSpeed, (level) => {
@@ -753,11 +687,6 @@ if (prefetchedSong) {
 
 onMounted(async () => {
   addEventListeners();
-  // Covers the prefetched/SSR-hydrated case: the sheet is already in the DOM
-  // at mount, so the content/fontSize watcher below never fires for it. For a
-  // fresh client fetch this is a harmless no-op (nothing's rendered yet) —
-  // the watcher catches the real content once loadSong() resolves.
-  nextTick(fitLyricsToWidth);
   if (prefetchedSong) {
     // Already rendered (and hydrated) from the transferred state — no
     // refetch; only the browser-side extras remain.
@@ -790,10 +719,7 @@ onUnmounted(() => {
 });
 </script>
 <style>
-/* Fallback only: the lyrics sheet auto-fits its font-size to this container's
-   width (see fitLyricsToWidth), but a song with an unreasonably long line
-   still leans on horizontal scroll past the auto-fit floor, rather than
-   going illegibly small. */
+/* Fallback for lines too long to auto-fit. */
 #song-view-form .lx-main {
   overflow-x: auto;
 }
@@ -803,13 +729,7 @@ onUnmounted(() => {
   font-family: monospace;
 }
 
-/* This footer only ever fills the custom slot (the transpose/font/autoscroll
-   toolbar) — the other two LxForm footer areas (button row, overflow menu)
-   stay empty. CSS grid's row-gap still reserves space around an empty
-   track, though, so with 3 rows that's 2 unused 16px gaps of dead vertical
-   space on a page where every px matters on a phone. Scoped to this form
-   rather than touching lx-ui's shared footer grid, which other consumers
-   may rely on as-is. */
+/* Only the custom footer slot is used; drop the gaps around the empty rows. */
 #song-view-form .lx-form-grid-footer {
   row-gap: 0;
 }
@@ -1048,12 +968,7 @@ onUnmounted(() => {
       <!-- Lyrics/chord sheet: shown in read mode and kept below the player in
            play-along mode so you can still follow the words while playing. -->
       <LxSection id="body">
-        <p
-          class="pre"
-          ref="lyricsEl"
-          v-html="item.bodyWithMarkup"
-          :style="{ fontSize: lyricsFontSize, visibility: lyricsVisibility }"
-        ></p>
+        <p class="pre" ref="lyricsEl" v-html="item.bodyWithMarkup" :style="lyricsStyle"></p>
       </LxSection>
     </LxForm>
     <section class="song-related" v-if="relatedItems.length > 0">
