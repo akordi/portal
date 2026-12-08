@@ -37,6 +37,45 @@ function normalizeH(body) {
   return { normalized, usesH };
 }
 
+// Round-bracket chords are swapped for square brackets so they get
+// transposed; `parens` records, per line, which brackets to restore.
+const PAREN_CHORD = /^\(([^()\s]+)\)/;
+
+function bracketParenChords(body) {
+  const parens = [];
+  const bracketed = body
+    .split('\n')
+    .map((line) => {
+      const flags = [];
+      let out = '';
+      for (let i = 0; i < line.length; i += 1) {
+        const match = line[i] === '(' && line.slice(i).match(PAREN_CHORD);
+        if (match && isChord(hToB(match[1]))) {
+          out += `[${match[1]}]`;
+          flags.push(true, true);
+          i += match[0].length - 1;
+        } else {
+          if (line[i] === '[' || line[i] === ']') flags.push(false);
+          out += line[i];
+        }
+      }
+      parens.push(flags);
+      return out;
+    })
+    .join('\n');
+  return { bracketed, parens };
+}
+
+function restoreParens(line, flags) {
+  let k = 0;
+  return line.replace(/[[\]]/g, (bracket) => {
+    const wasParen = flags[k];
+    k += 1;
+    if (!wasParen) return bracket;
+    return bracket === '[' ? '(' : ')';
+  });
+}
+
 function chordToString(chord, usesH) {
   if (!usesH) {
     return chord.toString();
@@ -48,7 +87,8 @@ function chordToString(chord, usesH) {
 
 export default {
   transpose(body, i) {
-    const { normalized, usesH } = normalizeH(body);
+    const { bracketed, parens } = bracketParenChords(body);
+    const { normalized, usesH } = normalizeH(bracketed);
     let transposer = Transposer.transpose(normalized);
     try {
       if (i >= 0) {
@@ -57,15 +97,18 @@ export default {
         transposer = transposer.down(-i);
       }
       return transposer.tokens
-        .map((line) =>
-          line
-            .map((token) => {
-              if (typeof token === 'object') {
-                return `<b>${chordToString(token, usesH)}</b>`;
-              }
-              return token.toString();
-            })
-            .join('')
+        .map((line, n) =>
+          restoreParens(
+            line
+              .map((token) => {
+                if (typeof token === 'object') {
+                  return `<b>${chordToString(token, usesH)}</b>`;
+                }
+                return token.toString();
+              })
+              .join(''),
+            parens[n]
+          )
         )
         .join('\n');
     } catch (err) {
