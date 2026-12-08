@@ -1,8 +1,10 @@
 const ENTITY = /&(?:[a-z]+|#\d+|#x[\da-f]+);/gi;
+// Must match the lyrics sheet's CSS tab-size.
+const TAB_SIZE = 8;
 
 /**
- * Character count of the longest line of an HTML fragment, markup and
- * trailing whitespace excluded.
+ * Column count of the longest line of an HTML fragment, markup and trailing
+ * whitespace excluded. A tab advances to the next tab stop, as it renders.
  */
 export default function longestLineLength(html) {
   let longest = 0;
@@ -15,6 +17,8 @@ export default function longestLineLength(html) {
       inTag = char !== '>';
     } else if (char === '<') {
       inTag = true;
+    } else if (char === '\t') {
+      current += TAB_SIZE - (current % TAB_SIZE);
     } else if (char !== '\r') {
       current += 1;
       if (char.trim()) longest = Math.max(longest, current);
