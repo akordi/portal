@@ -15,6 +15,22 @@ describe('chordsService.transpose', () => {
     expect(chordsService.transpose('H7\nHello Hm', 0)).toBe('<b>H7</b>\nHello <b>Hm</b>');
   });
 
+  it('transposes chords in round brackets and keeps the brackets', () => {
+    expect(chordsService.transpose('C  (G)  Am', 2)).toBe('<b>D</b>  (<b>A</b>)  <b>Bm</b>');
+    expect(chordsService.transpose('(Em)Am (H7)', 0)).toBe('(<b>Em</b>)<b>Am</b> (<b>H7</b>)');
+  });
+
+  it('restores parentheses on the right line of a multi-line body', () => {
+    expect(chordsService.transpose('[G]la (C)\r\n(Am) [D]\r', 2)).toBe(
+      '[<b>A</b>]la (<b>D</b>)\r\n(<b>Bm</b>) [<b>E</b>]\r'
+    );
+  });
+
+  it('leaves non-chord parentheses and square brackets alone', () => {
+    expect(chordsService.transpose('[C]la (2x) (Am', 2)).toBe('[<b>D</b>]la (2x) (Am');
+    expect(chordsService.transpose('(Mīl) [G] (G)', 2)).toBe('(Mīl) [<b>A</b>] (<b>A</b>)');
+  });
+
   it('keeps B spelling for songs without H', () => {
     expect(chordsService.transpose('A E', 2)).toBe('<b>B</b> <b>F#</b>');
   });
