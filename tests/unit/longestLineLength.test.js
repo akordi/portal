@@ -14,6 +14,12 @@ describe('longestLineLength', () => {
     expect(longestLineLength('  Am   F      \r\nla  \t\n      ')).toBe(8);
   });
 
+  it('advances a tab to the next 8-column stop', () => {
+    expect(longestLineLength('G\t    C\t\t G')).toBe(26);
+    expect(longestLineLength('\t\tAm')).toBe(18);
+    expect(longestLineLength('<b>G</b>\tC')).toBe(9);
+  });
+
   it('is 0 for a missing body', () => {
     expect(longestLineLength(undefined)).toBe(0);
     expect(longestLineLength('')).toBe(0);

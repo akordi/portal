@@ -719,6 +719,7 @@ onUnmounted(() => {
 
 #song-view-form .pre {
   white-space: pre;
+  tab-size: 8;
   font-family: monospace;
   font-size: var(--lyrics-font-size);
 }
