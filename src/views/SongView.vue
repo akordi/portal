@@ -94,6 +94,13 @@ const loading = ref(!prefetchedSong);
 const pageTitle = ref('');
 const metaDescription = ref('');
 const canonicalUrl = ref('');
+// akordi.lt only: ~73% of its catalog is Russian-language content, tagged
+// (not deployment-gated — each site has its own database, so this matches
+// the tag's own name rather than a numeric id, which would mean a different,
+// unrelated tag on lv/ee/es) rather than inferred from any site config.
+const isRussianLyrics = computed(() =>
+  (item.value.tags || []).some((tag) => tag.title === 'rusų kalba')
+);
 // MusicComposition structured data, built only from fields the model
 // actually has — no genre/duration/ISRC/album, don't fabricate those.
 const musicJsonLd = computed(() => {
@@ -107,6 +114,9 @@ const musicJsonLd = computed(() => {
     name: song.title,
     url: canonicalUrl.value,
   };
+  if (isRussianLyrics.value) {
+    node.inLanguage = 'ru';
+  }
   if (song.mainArtist?.title) {
     node.byArtist = { '@type': 'MusicGroup', name: song.mainArtist.title };
   }
@@ -980,7 +990,12 @@ onUnmounted(() => {
            play-along mode so you can still follow the words while playing. -->
       <LxSection id="body">
         <div :class="{ 'lyrics-fit': lyricsAutoFit }">
-          <p class="pre" v-html="item.bodyWithMarkup" :style="lyricsStyle"></p>
+          <p
+            class="pre"
+            v-html="item.bodyWithMarkup"
+            :style="lyricsStyle"
+            :lang="isRussianLyrics ? 'ru' : null"
+          ></p>
         </div>
       </LxSection>
     </LxForm>

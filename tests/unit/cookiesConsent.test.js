@@ -42,6 +42,8 @@ beforeEach(() => {
 afterEach(() => {
   Object.defineProperty(HTMLElement.prototype, 'offsetHeight', offsetHeight);
   document.documentElement.style.removeProperty(VAR);
+  document.querySelectorAll('link[data-gtag-preload]').forEach((el) => el.remove());
+  document.cookie = '_ga=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
 });
 
 describe('CookiesConsent banner height', () => {
@@ -86,6 +88,46 @@ describe('CookiesConsent banner height', () => {
 
     expect(wrapper.find('.cookies-wrapper').exists()).toBe(false);
     expect(heightVar()).toBe('');
+    wrapper.unmount();
+  });
+});
+
+describe('CookiesConsent gtag.js preload', () => {
+  const GTAG_PROVIDE = { global: { provide: { appConfig: { gtagId: 'G-TEST123' } } } };
+
+  it('preloads gtag.js on accept, before addGtag actually loads it', async () => {
+    const wrapper = mount(CookiesConsent, { attachTo: document.body, ...GTAG_PROVIDE });
+    await flushPromises();
+
+    await wrapper.findAll('button')[0].trigger('click');
+    await flushPromises();
+
+    const link = document.querySelector('link[data-gtag-preload]');
+    expect(link).toBeTruthy();
+    expect(link.rel).toBe('preload');
+    expect(link.getAttribute('href')).toBe(
+      'https://www.googletagmanager.com/gtag/js?id=G-TEST123&l=dataLayer'
+    );
+    wrapper.unmount();
+  });
+
+  it('also preloads for a returning visitor with a stored _ga consent cookie', async () => {
+    document.cookie = '_ga=GA1.1.123; path=/;';
+    const wrapper = mount(CookiesConsent, { attachTo: document.body, ...GTAG_PROVIDE });
+    await flushPromises();
+
+    expect(document.querySelector('link[data-gtag-preload]')).toBeTruthy();
+    wrapper.unmount();
+  });
+
+  it('does nothing without a configured gtagId', async () => {
+    const wrapper = mount(CookiesConsent, { attachTo: document.body });
+    await flushPromises();
+
+    await wrapper.findAll('button')[0].trigger('click');
+    await flushPromises();
+
+    expect(document.querySelector('link[data-gtag-preload]')).toBeFalsy();
     wrapper.unmount();
   });
 });

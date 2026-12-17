@@ -314,6 +314,37 @@ describe('SongView head tags', () => {
     const input = useHead.mock.calls[0][0];
     expect(unref(input).meta).toContainEqual({ name: 'robots', content: 'noindex,follow' });
   });
+
+  // akordi.lt-specific (73% of its catalog is Russian-language) but matched
+  // by tag title, not a numeric id — lv/ee/es share this same component, and
+  // a tag id is only meaningful within its own site's database.
+  it('marks a song tagged "rusų kalba" as inLanguage ru in its structured data', async () => {
+    getSong.mockResolvedValue({
+      data: { ...song, tags: [{ id: 5, title: 'rusų kalba' }] },
+    });
+    getSongPreferences.mockResolvedValue({ transposeOffset: 0 });
+
+    const wrapper = mount(SongView);
+    await flushPromises();
+
+    const input = useHead.mock.calls[0][0];
+    const jsonLd = JSON.parse(unref(input).script[0].children);
+    expect(jsonLd.inLanguage).toBe('ru');
+    expect(wrapper.find('p.pre').attributes('lang')).toBe('ru');
+  });
+
+  it('leaves inLanguage and lang off a song without that tag', async () => {
+    getSong.mockResolvedValue({ data: { ...song, tags: [{ id: 9, title: 'bērnu' }] } });
+    getSongPreferences.mockResolvedValue({ transposeOffset: 0 });
+
+    const wrapper = mount(SongView);
+    await flushPromises();
+
+    const input = useHead.mock.calls[0][0];
+    const jsonLd = JSON.parse(unref(input).script[0].children);
+    expect(jsonLd.inLanguage).toBeUndefined();
+    expect(wrapper.find('p.pre').attributes('lang')).toBeUndefined();
+  });
 });
 
 // The song's own URL wins over the slug requested: server-side that is a 301

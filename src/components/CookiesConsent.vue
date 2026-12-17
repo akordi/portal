@@ -1,11 +1,39 @@
 <script setup>
 import { LxButton } from '@akordi/lx-ui';
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { inject, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { addGtag, consentGrantedAll, useConsent } from 'vue-gtag';
 import { useI18n } from 'vue-i18n';
 import whenLoaded from '@/utils/asyncComponent';
 
 const { t: $t } = useI18n();
+const appConfig = inject('appConfig', null);
+
+// vue-gtag's addGtag() queues the page's first page_view (and, for every
+// navigation after, attaches a router.afterEach that queues one more) before
+// it has even requested gtag.js — the fetch only starts afterward, awaited
+// separately. A client-side navigation that lands inside that fetch window
+// queues a second page_view onto the same still-unprocessed dataLayer, and
+// GA4 can then fail to attribute a landing page for the session ("(not set)"
+// in GA4 reports). Warming the exact same URL in the cache ahead of time
+// collapses that window from "a real network fetch" to "a cache read",
+// without changing when GA actually loads relative to consent.
+function preloadGtagScript() {
+  if (typeof document === 'undefined' || !appConfig?.gtagId) return;
+  if (document.querySelector('link[data-gtag-preload]')) return;
+  const link = document.createElement('link');
+  link.rel = 'preload';
+  link.as = 'script';
+  link.href = `https://www.googletagmanager.com/gtag/js?id=${appConfig.gtagId}&l=dataLayer`;
+  link.dataset.gtagPreload = 'true';
+  document.head.appendChild(link);
+}
+// useConsent() itself triggers vue-gtag's GA bootstrap, as a side effect of
+// reading `hasConsent`, for a returning visitor who already has a stored `_ga`
+// consent cookie — there's no earlier hook to preload from for that path, so
+// mirror the same cookie check it uses internally.
+if (typeof document !== 'undefined' && document.cookie.includes('_ga=')) {
+  preloadGtagScript();
+}
 const { hasConsent } = useConsent();
 
 const showConsent = ref(false);
@@ -48,6 +76,7 @@ onBeforeUnmount(stopTracking);
 async function accept() {
   showConsent.value = false;
   // Load analytics only after explicit consent
+  preloadGtagScript();
   await addGtag();
   await consentGrantedAll('update');
 }
