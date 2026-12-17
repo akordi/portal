@@ -16,7 +16,7 @@
     "test-watch": "vitest"
   },
   "dependencies": {
-    "@akordi/lx-ui": "2.3.17-akordi.1",
+    "@akordi/lx-ui": "2.3.18-akordi.1",
     "@ory/client": "^1.22.66",
     "@tombatossals/chords-db": "^0.5.1",
     "@vue/devtools-api": "^8.2.1",
@@ -30,17 +30,17 @@
     "axios": "1.22.0",
     "chord-transposer": "^3.0.9",
     "http-proxy": "^1.18.1",
-    "pinia": "^4.1.0",
+    "pinia": "^4.1.1",
     "sirv": "^3.0.2",
     "vue": "^3.5.47",
     "vue-gtag": "3.7.1",
-    "vue-i18n": "11.5.0",
-    "vue-router": "5.7.1"
+    "vue-i18n": "11.5.2",
+    "vue-router": "5.7.3"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.7",
     "@eslint/js": "^10.0.1",
-    "@vercel/nft": "^1.11.22",
+    "@vercel/nft": "^1.11.23",
     "@vitejs/plugin-vue": "^6.1.1",
     "@vue/test-utils": "^2.6.0",
     "@zzdats/prettier-config": "^1.0.0",
@@ -55,8 +55,8 @@
     "globals": "^17.15.0",
     "jest": "^30.5.2",
     "jsdom": "^31.3.0",
-    "prettier": "^3.10.2",
-    "vite": "8.4.2",
+    "prettier": "^3.10.3",
+    "vite": "8.4.4",
     "vite-plugin-html": "^3.2.2",
     "vite-plugin-mkcert": "^2.1.0",
     "vite-plugin-mock-server": "^1.3.1",
