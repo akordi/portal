@@ -399,6 +399,20 @@ function goToPlayAlong() {
 const pagePath = computed(() => `/song/${songUrlParam.value}`);
 const origin = siteOrigin(appConfig);
 
+// The meta/og description is the song's own lyrics, trimmed to a snippet —
+// collapse the line breaks bodyLyrics is stored with (they'd otherwise land
+// in the HTML attribute as literal newlines) and cut at the last whole word
+// instead of a hard character count, so Google's SERP snippet doesn't show a
+// description ending mid-word.
+const META_DESCRIPTION_LENGTH = 150;
+function lyricsSnippet(bodyLyrics) {
+  const flat = (bodyLyrics || '').replace(/\s+/g, ' ').trim();
+  if (flat.length <= META_DESCRIPTION_LENGTH) return flat;
+  const cut = flat.slice(0, META_DESCRIPTION_LENGTH);
+  const lastSpace = cut.lastIndexOf(' ');
+  return `${cut.slice(0, lastSpace > 0 ? lastSpace : META_DESCRIPTION_LENGTH)}…`;
+}
+
 // Puts a fetched song on the page: the sheet, the document head and the
 // layout header. Synchronous so it can run in setup for a prefetched song
 // (both on the server and when hydrating) as well as after a client fetch.
@@ -409,7 +423,7 @@ function applySong(song) {
   // Any slug with the right id resolves to the song, so the canonical is
   // always the song's own URL, never the one requested.
   canonicalUrl.value = `${origin}${song.url}`;
-  metaDescription.value = song.bodyLyrics?.slice(0, 150) || '';
+  metaDescription.value = lyricsSnippet(song.bodyLyrics);
   pageTitle.value = `${song.mainArtist.title} - ${song.title}`;
 
   const header = songHeader(song);

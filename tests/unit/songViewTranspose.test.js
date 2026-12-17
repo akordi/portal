@@ -333,6 +333,27 @@ describe('SongView head tags', () => {
     expect(wrapper.find('p.pre').attributes('lang')).toBe('ru');
   });
 
+  it('collapses lyric line breaks and cuts the description at a whole word', async () => {
+    const longLyrics = Array(10).fill('Reiz bija bunkurs trīspadsmit kur veči dzīvoja').join('\n');
+    getSong.mockResolvedValue({ data: { ...song, bodyLyrics: longLyrics } });
+    getSongPreferences.mockResolvedValue({ transposeOffset: 0 });
+
+    mount(SongView);
+    await flushPromises();
+
+    const input = useHead.mock.calls[0][0];
+    const description = unref(input).meta.find((m) => m.name === 'description').content;
+    expect(description).not.toContain('\n');
+    expect(description.endsWith('…')).toBe(true);
+    // Cut at the last whole word before the limit, not mid-word: every word
+    // in the repeated source phrase is 3+ characters, so the piece right
+    // before the ellipsis should be a whole copy of one of them, not a
+    // fragment.
+    const words = 'Reiz bija bunkurs trīspadsmit kur veči dzīvoja'.split(' ');
+    const lastWord = description.slice(0, -1).trim().split(' ').at(-1);
+    expect(words).toContain(lastWord);
+  });
+
   it('leaves inLanguage and lang off a song without that tag', async () => {
     getSong.mockResolvedValue({ data: { ...song, tags: [{ id: 9, title: 'bērnu' }] } });
     getSongPreferences.mockResolvedValue({ transposeOffset: 0 });
