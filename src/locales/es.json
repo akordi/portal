@@ -715,7 +715,7 @@
             "popularHeading": "Canciones más populares",
             "allHeading": "Todas las canciones",
             "photoCredit": "Foto: {author}",
-            "songCountLabel": "canciones con acordes y letra"
+            "songCountLabel": "canción con acordes y letra | canciones con acordes y letra"
         },
         "notFound": {
             "title": "Página no encontrada",

@@ -715,7 +715,7 @@
             "popularHeading": "Populaarseimad laulud",
             "allHeading": "Kõik laulud",
             "photoCredit": "Foto: {author}",
-            "songCountLabel": "laulu akordide ja sõnadega"
+            "songCountLabel": "laul akordide ja sõnadega | laulu akordide ja sõnadega"
         },
         "notFound": {
             "title": "Lehte ei leitud",

@@ -167,7 +167,7 @@ watch(
       <div v-else class="artist-photo artist-monogram" aria-hidden="true">{{ monogram }}</div>
       <p class="artist-stat">
         <strong>{{ artistStore.songs.length }}</strong>
-        <span>{{ $t('pages.artistView.songCountLabel') }}</span>
+        <span>{{ $t('pages.artistView.songCountLabel', artistStore.songs.length) }}</span>
       </p>
     </div>
 
