@@ -1,7 +1,7 @@
 import { withTitleSuffix } from '@/utils/songPage';
 
 /** How many of the artist's most-visited songs lead the page. */
-export const POPULAR_COUNT = 5;
+export const POPULAR_COUNT = 4;
 
 export function artistDocumentTitle(artist, t) {
   return withTitleSuffix(
