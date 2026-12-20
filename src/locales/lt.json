@@ -712,11 +712,10 @@
         "artistView": {
             "pageTitle": "{artist} dainos",
             "metaDescription": "Dainos su akordais ir tabulaturėmis {songTitles}",
-            "intro": "Dainų su akordais ir žodžiais: {count}.",
-            "introPopular": "Dainų su akordais ir žodžiais: {count}. Populiariausios: {songTitles}.",
             "popularHeading": "Populiariausios dainos",
             "allHeading": "Visos dainos",
-            "photoCredit": "Nuotrauka: {author}"
+            "photoCredit": "Nuotrauka: {author}",
+            "songCountLabel": "dainos su akordais ir žodžiais"
         },
         "notFound": {
             "title": "Puslapis nerastas",

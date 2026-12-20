@@ -712,11 +712,10 @@
         "artistView": {
             "pageTitle": "{artist} dziesmas",
             "metaDescription": "Dziesmas ar akordiem un tabulatūrām {songTitles}",
-            "intro": "Dziesmas ar akordiem un vārdiem: {count}.",
-            "introPopular": "Dziesmas ar akordiem un vārdiem: {count}. Populārākās: {songTitles}.",
             "popularHeading": "Populārākās dziesmas",
             "allHeading": "Visas dziesmas",
-            "photoCredit": "Foto: {author}"
+            "photoCredit": "Foto: {author}",
+            "songCountLabel": "dziesmas ar akordiem un vārdiem"
         },
         "notFound": {
             "title": "Lapa nav atrasta",

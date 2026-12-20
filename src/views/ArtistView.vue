@@ -11,7 +11,6 @@ import useViewStore from '@/stores/useViewStore';
 import { serializeState as inlineJson } from '@/ssr/serializeState';
 import {
   artistDocumentTitle,
-  artistIntro,
   artistJsonLd,
   artistMetaDescription,
   popularSongs,
@@ -62,9 +61,6 @@ const popular = computed(() =>
 const popularItems = computed(() => popular.value.map(toItem));
 const translate = useI18n();
 const $t = translate.t;
-const intro = computed(() =>
-  artist.value ? artistIntro(artist.value, artistStore.songs, popular.value, $t) : ''
-);
 
 // Registered synchronously in setup so the head stays per-request under SSR.
 const pagePath = computed(() => `/band/${artistUrlParam.value}`);
@@ -169,7 +165,10 @@ watch(
         </figcaption>
       </figure>
       <div v-else class="artist-photo artist-monogram" aria-hidden="true">{{ monogram }}</div>
-      <p class="artist-intro">{{ intro }}</p>
+      <p class="artist-stat">
+        <strong>{{ artistStore.songs.length }}</strong>
+        <span>{{ $t('pages.artistView.songCountLabel') }}</span>
+      </p>
     </div>
 
     <section v-if="popularItems.length" class="artist-section">
@@ -253,10 +252,20 @@ watch(
   text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
   text-underline-offset: 2px;
 }
-.artist-intro {
+.artist-stat {
+  display: grid;
+  gap: 0.25rem;
   margin: 0;
-  font-size: 1.0625rem;
-  line-height: 1.55;
+}
+.artist-stat strong {
+  font-size: 3rem;
+  font-weight: 300;
+  line-height: 1;
+  color: var(--color-brand);
+}
+.artist-stat span {
+  font-size: 1rem;
+  color: var(--color-label);
 }
 @media (max-width: 600px) {
   .artist-head {
@@ -268,8 +277,11 @@ watch(
   .artist-monogram {
     font-size: 2rem;
   }
-  .artist-intro {
-    font-size: 1rem;
+  .artist-stat strong {
+    font-size: 2.25rem;
+  }
+  .artist-stat span {
+    font-size: 0.875rem;
   }
 }
 .artist-section {

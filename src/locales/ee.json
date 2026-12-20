@@ -712,11 +712,10 @@
         "artistView": {
             "pageTitle": "{artist} laulud",
             "metaDescription": "Laulud akordide ja tabulatuuridega {songTitles}",
-            "intro": "Laule akordide ja sõnadega: {count}.",
-            "introPopular": "Laule akordide ja sõnadega: {count}. Populaarseimad: {songTitles}.",
             "popularHeading": "Populaarseimad laulud",
             "allHeading": "Kõik laulud",
-            "photoCredit": "Foto: {author}"
+            "photoCredit": "Foto: {author}",
+            "songCountLabel": "laulu akordide ja sõnadega"
         },
         "notFound": {
             "title": "Lehte ei leitud",

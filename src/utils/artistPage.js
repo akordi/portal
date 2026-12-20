@@ -22,18 +22,6 @@ export function popularSongs(songs, minWeeklyVisits = 1) {
 }
 
 /** One sentence built only from catalogue facts: song count and best-known titles. */
-export function artistIntro(artist, songs, popular, t) {
-  const count = songs.length;
-  if (!popular.length) {
-    return t('pages.artistView.intro', { artist: artist.title, count });
-  }
-  return t('pages.artistView.introPopular', {
-    artist: artist.title,
-    count,
-    songTitles: popular.map((song) => song.title).join(', '),
-  });
-}
-
 export function artistMetaDescription(songs, popular, t) {
   const titles = [...popular, ...songs.filter((song) => !popular.includes(song))]
     .slice(0, 10)

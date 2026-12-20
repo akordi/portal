@@ -712,11 +712,10 @@
         "artistView": {
             "pageTitle": "Canciones de {artist}",
             "metaDescription": "Canciones con acordes y tablaturas {songTitles}",
-            "intro": "Canciones con acordes y letra: {count}.",
-            "introPopular": "Canciones con acordes y letra: {count}. Las más populares: {songTitles}.",
             "popularHeading": "Canciones más populares",
             "allHeading": "Todas las canciones",
-            "photoCredit": "Foto: {author}"
+            "photoCredit": "Foto: {author}",
+            "songCountLabel": "canciones con acordes y letra"
         },
         "notFound": {
             "title": "Página no encontrada",

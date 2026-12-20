@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   artistDocumentTitle,
-  artistIntro,
   artistJsonLd,
   artistMetaDescription,
   popularSongs,
@@ -20,17 +19,6 @@ describe('artist page', () => {
   it('orders popular songs by weekly visits and drops the barely visited', () => {
     expect(popularSongs(songs, 5).map((s) => s.id)).toEqual([2, 4, 3]);
     expect(popularSongs(songs, 1000)).toEqual([]);
-  });
-
-  it('builds the intro from the song count and popular titles only', () => {
-    const popular = popularSongs(songs, 5);
-    expect(artistIntro(artist, songs, popular, t)).toBe(
-      'pages.artistView.introPopular:{"artist":"Raimonds Pauls","count":4,' +
-        '"songTitles":"Circenīša Ziemassvētki, Zvani un sveces, Dāvāja Māriņa"}'
-    );
-    expect(artistIntro(artist, songs, [], t)).toBe(
-      'pages.artistView.intro:{"artist":"Raimonds Pauls","count":4}'
-    );
   });
 
   it('names popular songs first in the meta description', () => {
