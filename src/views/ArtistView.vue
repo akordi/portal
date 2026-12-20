@@ -35,12 +35,23 @@ const artist = computed(() => artistStore.artistFor(artistUrlParam.value));
 const loading = ref(!artist.value);
 // Below this many visits a week the "most popular" order is mostly noise.
 const POPULAR_MIN_WEEKLY_VISITS = 5;
+// The artist's own name under every row only repeats the page title; other
+// performers (songs this artist wrote for someone else) are still shown.
 const toItem = (song) => ({
   id: String(song.id),
   title: song.title,
-  description: song.artist,
+  description: song.artist === artist.value?.title ? '' : song.artist,
   href: songLink(song),
 });
+// Stand-in for artists without a photo, so every artist page has the same header.
+const monogram = computed(() =>
+  (artist.value?.title || '')
+    .split(/[\s/]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0].toUpperCase())
+    .join('')
+);
 const items = computed(() => artistStore.songs.map(toItem));
 // Only worth a separate list when it doesn't just repeat the whole catalogue.
 const popular = computed(() =>
@@ -142,7 +153,7 @@ watch(
   <div v-if="artist" class="artist-page">
     <div class="artist-head">
       <figure v-if="artist.imageUrl" class="artist-photo">
-        <img :src="artist.imageUrl" :alt="artist.title" width="240" height="240" decoding="async" />
+        <img :src="artist.imageUrl" :alt="artist.title" width="200" height="150" decoding="async" />
         <figcaption>
           <a :href="artist.imageSourceUrl" target="_blank" rel="noopener">{{
             $t('pages.artistView.photoCredit', { author: artist.imageAuthor })
@@ -157,6 +168,7 @@ watch(
           <span v-else>{{ artist.imageLicense }}</span>
         </figcaption>
       </figure>
+      <div v-else class="artist-photo artist-monogram" aria-hidden="true">{{ monogram }}</div>
       <p class="artist-intro">{{ intro }}</p>
     </div>
 
@@ -190,44 +202,78 @@ watch(
 
 <style scoped>
 .artist-head {
-  display: flex;
-  gap: 1.25rem;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: 12.5rem minmax(0, 48rem);
+  gap: 1.5rem;
+  align-items: center;
+  padding: 1rem;
+  border-radius: 0.5rem;
+  background: var(--color-region);
 }
 .artist-photo {
-  flex: 0 0 auto;
   margin: 0;
 }
-.artist-photo img {
+.artist-photo img,
+.artist-monogram {
   display: block;
-  width: 240px;
-  height: 240px;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 0.375rem;
+}
+.artist-photo img {
+  height: auto;
   object-fit: cover;
-  border-radius: 4px;
+  object-position: 50% 30%;
+}
+.artist-monogram {
+  display: grid;
+  place-items: center;
+  font-size: 3.5rem;
+  font-weight: 300;
+  letter-spacing: 0.06em;
+  color: var(--color-brand);
+  background:
+    radial-gradient(
+      circle at 30% 25%,
+      color-mix(in srgb, var(--color-brand) 28%, transparent),
+      transparent 70%
+    ),
+    color-mix(in srgb, var(--color-brand) 10%, var(--color-region));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-brand) 25%, transparent);
 }
 .artist-photo figcaption {
-  max-width: 240px;
-  margin-top: 0.25rem;
+  margin-top: 0.375rem;
   font-size: 0.75rem;
-  color: var(--color-label, inherit);
+  line-height: 1.3;
+  color: var(--color-label);
 }
 .artist-photo figcaption a {
   color: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 2px;
+}
+.artist-intro {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.55;
 }
 @media (max-width: 600px) {
   .artist-head {
-    flex-direction: column;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: 1rem;
+    padding: 0.75rem;
+    align-items: start;
   }
-  .artist-photo img {
-    width: 160px;
-    height: 160px;
+  .artist-monogram {
+    font-size: 2rem;
   }
-}
-.artist-intro {
-  max-width: 48rem;
+  .artist-intro {
+    font-size: 1rem;
+  }
 }
 .artist-section {
-  margin-top: 1.5rem;
+  margin-top: 1.75rem;
 }
 .artist-section h2 {
   margin-bottom: 0.5rem;
