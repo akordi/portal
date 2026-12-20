@@ -711,11 +711,19 @@
         },
         "artistView": {
             "pageTitle": "Canciones de {artist}",
-            "metaDescription": "Canciones con acordes y tablaturas {songTitles}"
+            "metaDescription": "Canciones con acordes y tablaturas {songTitles}",
+            "intro": "Canciones con acordes y letra: {count}.",
+            "introPopular": "Canciones con acordes y letra: {count}. Las más populares: {songTitles}.",
+            "popularHeading": "Canciones más populares",
+            "allHeading": "Todas las canciones"
         },
         "notFound": {
             "title": "Página no encontrada",
             "description": "Compruebe si la dirección de la página es correcta e inténtelo de nuevo, o vuelva a la página de inicio"
+        },
+        "songView": {
+            "titleSuffix": "acordes y letra",
+            "titleSuffixLyrics": "letra"
         }
     },
     "cookieConsent": {

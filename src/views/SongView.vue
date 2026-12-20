@@ -24,6 +24,7 @@ import ChordSvg from '@/components/ChordSvg.vue';
 import siteOrigin from '@/utils/siteOrigin';
 import SongTags from '@/components/SongTags.vue';
 import songLink from '@/utils/songLink';
+import { songDocumentTitle } from '@/utils/songPage';
 import configBool from '@/utils/configBool';
 import longestLineLength from '@/utils/longestLineLength';
 import { listTexts } from '@/utils/texts';
@@ -424,7 +425,7 @@ function applySong(song) {
   // always the song's own URL, never the one requested.
   canonicalUrl.value = `${origin}${song.url}`;
   metaDescription.value = lyricsSnippet(song.bodyLyrics);
-  pageTitle.value = `${song.mainArtist.title} - ${song.title}`;
+  pageTitle.value = songDocumentTitle(song, hasChords.value, $t);
 
   const header = songHeader(song);
   viewStore.title = header.title;

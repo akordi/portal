@@ -8,6 +8,15 @@ import akordiService from '@/services/akordiService';
 import useArtistStore from '@/stores/useArtistStore';
 import useNotifyStore from '@/stores/useNotifyStore';
 import useViewStore from '@/stores/useViewStore';
+import { serializeState as inlineJson } from '@/ssr/serializeState';
+import {
+  artistDocumentTitle,
+  artistIntro,
+  artistJsonLd,
+  artistMetaDescription,
+  popularSongs,
+  POPULAR_COUNT,
+} from '@/utils/artistPage';
 import siteOrigin from '@/utils/siteOrigin';
 import songLink from '@/utils/songLink';
 import { useHead } from '@vueuse/head';
@@ -24,31 +33,37 @@ const artistStore = useArtistStore();
 // Set when the server prefetched this artist; otherwise loaded on mount.
 const artist = computed(() => artistStore.artistFor(artistUrlParam.value));
 const loading = ref(!artist.value);
-const items = computed(() =>
-  artistStore.songs.map((song) => ({
-    id: String(song.id),
-    title: song.title,
-    description: song.artist,
-    href: songLink(song),
-  }))
+// Below this many visits a week the "most popular" order is mostly noise.
+const POPULAR_MIN_WEEKLY_VISITS = 5;
+const toItem = (song) => ({
+  id: String(song.id),
+  title: song.title,
+  description: song.artist,
+  href: songLink(song),
+});
+const items = computed(() => artistStore.songs.map(toItem));
+// Only worth a separate list when it doesn't just repeat the whole catalogue.
+const popular = computed(() =>
+  artistStore.songs.length > POPULAR_COUNT
+    ? popularSongs(artistStore.songs, POPULAR_MIN_WEEKLY_VISITS)
+    : []
 );
+const popularItems = computed(() => popular.value.map(toItem));
 const translate = useI18n();
 const $t = translate.t;
+const intro = computed(() =>
+  artist.value ? artistIntro(artist.value, artistStore.songs, popular.value, $t) : ''
+);
 
 // Registered synchronously in setup so the head stays per-request under SSR.
 const pagePath = computed(() => `/band/${artistUrlParam.value}`);
 const canonicalUrl = computed(() => `${origin}${pagePath.value}`);
 const pageTitle = computed(() =>
-  artist.value ? $t('pages.artistView.pageTitle', { artist: artist.value.title }) : undefined
+  artist.value ? artistDocumentTitle(artist.value, $t) : undefined
 );
-const metaDescription = computed(() => {
-  if (!artist.value) return '';
-  const songTitles = items.value
-    .slice(0, 10)
-    .map((song) => song.title)
-    .join(', ');
-  return $t('pages.artistView.metaDescription', { songTitles });
-});
+const metaDescription = computed(() =>
+  artist.value ? artistMetaDescription(artistStore.songs, popular.value, $t) : ''
+);
 // Until the artist has loaded (or if it failed to), leave every value
 // undefined/empty — unhead skips undefined inputs, so App.vue's generic route
 // title/description stay in effect instead of a missing or blank <title>.
@@ -65,6 +80,20 @@ useHead({
           {
             name: 'robots',
             content: artist.value.indexable === false ? 'noindex,follow' : 'index,follow',
+          },
+        ]
+      : []
+  ),
+  script: computed(() =>
+    artist.value
+      ? [
+          {
+            type: 'application/ld+json',
+            key: 'artist-jsonld',
+            // Titles are user content; escaped for an inline <script>.
+            innerHTML: inlineJson(
+              artistJsonLd(artist.value, artistStore.songs, popular.value, origin)
+            ),
           },
         ]
       : []
@@ -110,14 +139,45 @@ watch(
 </script>
 <template>
   <LxLoader :loading="loading" />
-  <LxList
-    v-if="artist"
-    id="artistSongs"
-    icon="next"
-    list-type="2"
-    :items="items"
-    name-attribute="title"
-    description-attribute="description"
-    :texts="listTexts()"
-  />
+  <div v-if="artist" class="artist-page">
+    <p class="artist-intro">{{ intro }}</p>
+
+    <section v-if="popularItems.length" class="artist-section">
+      <h2>{{ $t('pages.artistView.popularHeading') }}</h2>
+      <LxList
+        id="artistPopularSongs"
+        icon="next"
+        list-type="2"
+        :items="popularItems"
+        name-attribute="title"
+        description-attribute="description"
+        :texts="listTexts()"
+      />
+    </section>
+
+    <section class="artist-section">
+      <h2 v-if="popularItems.length">{{ $t('pages.artistView.allHeading') }}</h2>
+      <LxList
+        id="artistSongs"
+        icon="next"
+        list-type="2"
+        :items="items"
+        name-attribute="title"
+        description-attribute="description"
+        :texts="listTexts()"
+      />
+    </section>
+  </div>
 </template>
+
+<style scoped>
+.artist-intro {
+  max-width: 48rem;
+}
+.artist-section {
+  margin-top: 1.5rem;
+}
+.artist-section h2 {
+  margin-bottom: 0.5rem;
+}
+</style>

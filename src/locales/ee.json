@@ -711,11 +711,19 @@
         },
         "artistView": {
             "pageTitle": "{artist} laulud",
-            "metaDescription": "Laulud akordide ja tabulatuuridega {songTitles}"
+            "metaDescription": "Laulud akordide ja tabulatuuridega {songTitles}",
+            "intro": "Laule akordide ja sõnadega: {count}.",
+            "introPopular": "Laule akordide ja sõnadega: {count}. Populaarseimad: {songTitles}.",
+            "popularHeading": "Populaarseimad laulud",
+            "allHeading": "Kõik laulud"
         },
         "notFound": {
             "title": "Lehte ei leitud",
             "description": "Kontrollige, kas lehe aadress on õige ja proovige uuesti, või naaske avalehele"
+        },
+        "songView": {
+            "titleSuffix": "akordid ja sõnad",
+            "titleSuffixLyrics": "sõnad"
         }
     },
     "cookieConsent": {

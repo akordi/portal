@@ -711,11 +711,19 @@
         },
         "artistView": {
             "pageTitle": "{artist} dainos",
-            "metaDescription": "Dainos su akordais ir tabulaturėmis {songTitles}"
+            "metaDescription": "Dainos su akordais ir tabulaturėmis {songTitles}",
+            "intro": "Dainų su akordais ir žodžiais: {count}.",
+            "introPopular": "Dainų su akordais ir žodžiais: {count}. Populiariausios: {songTitles}.",
+            "popularHeading": "Populiariausios dainos",
+            "allHeading": "Visos dainos"
         },
         "notFound": {
             "title": "Puslapis nerastas",
             "description": "Patikrinkite, ar puslapio adresas yra teisinga ir bandykite dar kartą, arba grįžkite į pradžią"
+        },
+        "songView": {
+            "titleSuffix": "akordai ir žodžiai",
+            "titleSuffixLyrics": "žodžiai"
         }
     },
     "cookieConsent": {
