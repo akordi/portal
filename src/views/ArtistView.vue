@@ -246,6 +246,10 @@ watch(
   line-height: 1.3;
   color: var(--color-label);
 }
+.artist-photo figcaption a,
+.artist-photo figcaption span {
+  white-space: nowrap;
+}
 .artist-photo figcaption a {
   color: inherit;
   text-decoration: underline;
