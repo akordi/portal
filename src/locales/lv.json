@@ -711,11 +711,19 @@
         },
         "artistView": {
             "pageTitle": "{artist} dziesmas",
-            "metaDescription": "Dziesmas ar akordiem un tabulatūrām {songTitles}"
+            "metaDescription": "Dziesmas ar akordiem un tabulatūrām {songTitles}",
+            "popularHeading": "Populārākās dziesmas",
+            "allHeading": "Visas dziesmas",
+            "photoCredit": "Foto: {author}",
+            "songCountLabel": "dziesma ar akordiem un vārdiem | dziesmas ar akordiem un vārdiem"
         },
         "notFound": {
             "title": "Lapa nav atrasta",
             "description": "Pārbaudiet, vai lapas adrese ir pareiza un mēģiniet vēlreiz, vai atgriezieties uz sākumlapu"
+        },
+        "songView": {
+            "titleSuffix": "akordi un vārdi",
+            "titleSuffixLyrics": "vārdi"
         }
     },
     "cookieConsent": {
