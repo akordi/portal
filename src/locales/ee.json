@@ -715,7 +715,8 @@
             "intro": "Laule akordide ja sõnadega: {count}.",
             "introPopular": "Laule akordide ja sõnadega: {count}. Populaarseimad: {songTitles}.",
             "popularHeading": "Populaarseimad laulud",
-            "allHeading": "Kõik laulud"
+            "allHeading": "Kõik laulud",
+            "photoCredit": "Foto: {author}"
         },
         "notFound": {
             "title": "Lehte ei leitud",

@@ -45,11 +45,23 @@ export function artistMetaDescription(songs, popular, t) {
 /** schema.org MusicGroup with the artist's songs as an ItemList, popular first. */
 export function artistJsonLd(artist, songs, popular, origin) {
   const ordered = [...popular, ...songs.filter((song) => !popular.includes(song))];
-  return {
+  const node = {
     '@context': 'https://schema.org',
     '@type': 'MusicGroup',
     name: artist.title,
     url: `${origin}${artist.url}`,
+  };
+  if (artist.imageUrl) {
+    node.image = {
+      '@type': 'ImageObject',
+      contentUrl: artist.imageUrl,
+      creditText: artist.imageAuthor,
+      license: artist.imageLicenseUrl || artist.imageSourceUrl,
+      acquireLicensePage: artist.imageSourceUrl,
+    };
+  }
+  return {
+    ...node,
     track: {
       '@type': 'ItemList',
       numberOfItems: songs.length,

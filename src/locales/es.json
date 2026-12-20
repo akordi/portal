@@ -715,7 +715,8 @@
             "intro": "Canciones con acordes y letra: {count}.",
             "introPopular": "Canciones con acordes y letra: {count}. Las más populares: {songTitles}.",
             "popularHeading": "Canciones más populares",
-            "allHeading": "Todas las canciones"
+            "allHeading": "Todas las canciones",
+            "photoCredit": "Foto: {author}"
         },
         "notFound": {
             "title": "Página no encontrada",

@@ -140,7 +140,25 @@ watch(
 <template>
   <LxLoader :loading="loading" />
   <div v-if="artist" class="artist-page">
-    <p class="artist-intro">{{ intro }}</p>
+    <div class="artist-head">
+      <figure v-if="artist.imageUrl" class="artist-photo">
+        <img :src="artist.imageUrl" :alt="artist.title" width="240" height="240" decoding="async" />
+        <figcaption>
+          <a :href="artist.imageSourceUrl" target="_blank" rel="noopener">{{
+            $t('pages.artistView.photoCredit', { author: artist.imageAuthor })
+          }}</a>,
+          <a
+            v-if="artist.imageLicenseUrl"
+            :href="artist.imageLicenseUrl"
+            target="_blank"
+            rel="noopener license"
+            >{{ artist.imageLicense }}</a
+          >
+          <span v-else>{{ artist.imageLicense }}</span>
+        </figcaption>
+      </figure>
+      <p class="artist-intro">{{ intro }}</p>
+    </div>
 
     <section v-if="popularItems.length" class="artist-section">
       <h2>{{ $t('pages.artistView.popularHeading') }}</h2>
@@ -171,6 +189,40 @@ watch(
 </template>
 
 <style scoped>
+.artist-head {
+  display: flex;
+  gap: 1.25rem;
+  align-items: flex-start;
+}
+.artist-photo {
+  flex: 0 0 auto;
+  margin: 0;
+}
+.artist-photo img {
+  display: block;
+  width: 240px;
+  height: 240px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+.artist-photo figcaption {
+  max-width: 240px;
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
+  color: var(--color-label, inherit);
+}
+.artist-photo figcaption a {
+  color: inherit;
+}
+@media (max-width: 600px) {
+  .artist-head {
+    flex-direction: column;
+  }
+  .artist-photo img {
+    width: 160px;
+    height: 160px;
+  }
+}
 .artist-intro {
   max-width: 48rem;
 }

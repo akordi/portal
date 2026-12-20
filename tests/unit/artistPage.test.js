@@ -60,3 +60,25 @@ describe('artist page', () => {
     ]);
   });
 });
+
+describe('artist photo in structured data', () => {
+  it('adds the Commons photo with its credit and licence', () => {
+    const withPhoto = {
+      ...artist,
+      imageUrl: 'https://upload.wikimedia.org/a.jpg',
+      imageAuthor: 'X',
+      imageLicense: 'CC BY-SA 2.0',
+      imageLicenseUrl: 'https://creativecommons.org/licenses/by-sa/2.0',
+      imageSourceUrl: 'https://commons.wikimedia.org/wiki/File:A.jpg',
+    };
+    const ld = artistJsonLd(withPhoto, songs, [], 'https://www.akordi.lv');
+    expect(ld.image).toEqual({
+      '@type': 'ImageObject',
+      contentUrl: 'https://upload.wikimedia.org/a.jpg',
+      creditText: 'X',
+      license: 'https://creativecommons.org/licenses/by-sa/2.0',
+      acquireLicensePage: 'https://commons.wikimedia.org/wiki/File:A.jpg',
+    });
+    expect(artistJsonLd(artist, songs, [], '').image).toBeUndefined();
+  });
+});

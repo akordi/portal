@@ -715,7 +715,8 @@
             "intro": "Dainų su akordais ir žodžiais: {count}.",
             "introPopular": "Dainų su akordais ir žodžiais: {count}. Populiariausios: {songTitles}.",
             "popularHeading": "Populiariausios dainos",
-            "allHeading": "Visos dainos"
+            "allHeading": "Visos dainos",
+            "photoCredit": "Nuotrauka: {author}"
         },
         "notFound": {
             "title": "Puslapis nerastas",

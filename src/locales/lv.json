@@ -715,7 +715,8 @@
             "intro": "Dziesmas ar akordiem un vārdiem: {count}.",
             "introPopular": "Dziesmas ar akordiem un vārdiem: {count}. Populārākās: {songTitles}.",
             "popularHeading": "Populārākās dziesmas",
-            "allHeading": "Visas dziesmas"
+            "allHeading": "Visas dziesmas",
+            "photoCredit": "Foto: {author}"
         },
         "notFound": {
             "title": "Lapa nav atrasta",
