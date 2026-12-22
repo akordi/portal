@@ -16,6 +16,7 @@ describe('youtubeId', () => {
     ['https://youtu.be/V4e_38Z9xDA', 'V4e_38Z9xDA'],
     ['https://www.youtube.com/embed/V4e_38Z9xDA', 'V4e_38Z9xDA'],
     ['https://www.youtube.com/shorts/V4e_38Z9xDA', 'V4e_38Z9xDA'],
+    ['https://www.youtube.com/live/V4e_38Z9xDA?feature=share', 'V4e_38Z9xDA'],
     ['https://www.youtube.com/watch?v=V4e_38Z9xDA&list=abc', 'V4e_38Z9xDA'],
   ])('extracts the id from %s', (url, id) => {
     expect(youtubeId(url)).toBe(id);
