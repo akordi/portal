@@ -353,7 +353,7 @@ async function continueSession() {
     notify.pushSuccess($t('shell.notifications.sessionContinued'));
   } catch (err) {
     notify.pushError($t('shell.notifications.sessionContinuedFailed'));
-    if (err.response.status === 401) {
+    if (err.response?.status === 401) {
       logout();
     }
   } finally {

@@ -4,7 +4,8 @@ import { ref } from 'vue';
 
 import ChordGeneratorSubmit from '@/views/ChordGeneratorSubmit.vue';
 
-const { submit, getMyJob, getQueue, getMyLimit, pushError } = vi.hoisted(() => ({
+const { submit, getMyJob, getQueue, getMyLimit, pushError, push } = vi.hoisted(() => ({
+  push: vi.fn(),
   submit: vi.fn(),
   getMyJob: vi.fn(),
   getQueue: vi.fn(),
@@ -53,7 +54,7 @@ vi.mock('@/services/chordgenSongService', () => ({
 vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: (key) => key }) }));
 vi.mock('vue-router', () => ({
   useRoute: () => ({ query: { youtubeUrl: 'https://youtu.be/abc123def45' }, fullPath: '/x' }),
-  useRouter: () => ({ push: vi.fn() }),
+  useRouter: () => ({ push }),
 }));
 vi.mock('@/stores/useViewStore', () => ({
   default: () => ({ title: '', description: '', goBack: false }),
@@ -314,5 +315,62 @@ describe('ChordGeneratorSubmit worker fleet', () => {
     expect(box.props('variant')).toBe('info');
     const actions = wrapper.findComponent({ name: 'LxForm' }).props('actionDefinitions');
     expect(actions.find((a) => a.id === 'submit').disabled).toBe(false);
+  });
+});
+
+describe('ChordGeneratorSubmit submission', () => {
+  const clickSubmit = (wrapper) =>
+    wrapper.findComponent({ name: 'LxForm' }).vm.$emit('action-click', 'submit');
+
+  beforeEach(() => {
+    getQueue.mockResolvedValue(queueSnapshot());
+  });
+
+  it('drops the previous video title when the URL changes', async () => {
+    fetch.mockResolvedValueOnce({ ok: true, json: async () => ({ title: 'Artist A - Song A' }) });
+    submit.mockResolvedValue({ data: { status: 'exists', song: { id: 1 } } });
+    const wrapper = mount(ChordGeneratorSubmit);
+    await flushPromises();
+
+    fetch.mockResolvedValueOnce({ ok: true, json: async () => ({ title: 'Song B' }) });
+    const input = wrapper.findComponent({ name: 'LxTextInput' });
+    input.vm.$emit('update:modelValue', 'https://youtu.be/bbbbbbbbbbb');
+    clickSubmit(wrapper);
+    await flushPromises();
+
+    expect(submit).toHaveBeenCalledWith({
+      youtubeUrl: 'https://youtu.be/bbbbbbbbbbb',
+      artist: '',
+      title: 'Song B',
+    });
+  });
+
+  it('submits once on a double click', async () => {
+    submit.mockResolvedValue({ data: { status: 'exists', song: { id: 1 } } });
+    const wrapper = mount(ChordGeneratorSubmit);
+    await flushPromises();
+    clickSubmit(wrapper);
+    clickSubmit(wrapper);
+    await flushPromises();
+    expect(submit).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not poll or navigate after the user has left', async () => {
+    let resolveSubmit;
+    submit.mockReturnValue(
+      new Promise((resolve) => {
+        resolveSubmit = resolve;
+      })
+    );
+    const wrapper = mount(ChordGeneratorSubmit);
+    await flushPromises();
+    clickSubmit(wrapper);
+    await flushPromises();
+    wrapper.unmount();
+    resolveSubmit({ data: { status: 'pending', id: 'job-1' } });
+    await flushPromises();
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(getMyJob).not.toHaveBeenCalled();
+    expect(push).not.toHaveBeenCalled();
   });
 });
