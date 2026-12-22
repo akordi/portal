@@ -334,7 +334,7 @@
                 "vocals": "Ieškoma vokalo atkarpų",
                 "align": "Akordai derinami su tekstu",
                 "finalize": "Išsaugomas rezultatas",
-                "remaining": "Liko apie {seconds} s"
+                "remaining": "Liko apie {seconds}\u00a0s"
             },
             "title": "Akordų generatorius",
             "description": "Įklijuok YouTube nuorodą, ir dirbtinis intelektas sukurs akordų laiko juostą, kuriai galėsi groti kartu.",

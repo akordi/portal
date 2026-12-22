@@ -334,7 +334,7 @@
                 "vocals": "Detectando la voz",
                 "align": "Alineando los acordes con la letra",
                 "finalize": "Guardando el resultado",
-                "remaining": "Quedan unos {seconds} s"
+                "remaining": "Quedan unos {seconds}\u00a0s"
             },
             "title": "Generador de acordes",
             "description": "Pega un enlace de YouTube y la inteligencia artificial creará una línea de tiempo de acordes para que puedas tocar junto a ella.",

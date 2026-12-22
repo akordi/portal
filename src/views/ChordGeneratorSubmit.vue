@@ -419,7 +419,13 @@ onUnmounted(() => {
          snapshot is refreshed on every poll so it can't go stale. -->
     <LxRow v-if="jobStatus">
       <LxInfoBox :label="progressLabel" :description="progressDescription" variant="info" />
-      <progress v-if="live" :aria-label="progressLabel" :value="live.percent" max="100" />
+      <progress
+        v-if="live"
+        class="chordgen-progress"
+        :aria-label="progressLabel"
+        :value="live.percent"
+        max="100"
+      />
     </LxRow>
     <LxRow v-else-if="idleStatusBox">
       <LxInfoBox
@@ -450,3 +456,13 @@ onUnmounted(() => {
     </LxForm>
   </template>
 </template>
+
+<style scoped>
+progress.chordgen-progress {
+  display: block;
+  width: 100%;
+  height: 0.5rem;
+  margin-top: 0.25rem;
+  accent-color: var(--color-brand);
+}
+</style>

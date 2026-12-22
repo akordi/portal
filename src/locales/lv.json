@@ -334,7 +334,7 @@
                 "vocals": "Meklē dziedājuma posmus",
                 "align": "Piesaista akordus tekstam",
                 "finalize": "Saglabā rezultātu",
-                "remaining": "Atlikušas aptuveni {seconds} s"
+                "remaining": "Atlikušas aptuveni {seconds}\u00a0s"
             },
             "title": "Akordu ģenerators",
             "description": "Ievieto YouTube saiti un mākslīgais intelekts izveidos akordu laika skalu, kurai vari spēlēt līdzi.",

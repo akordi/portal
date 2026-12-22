@@ -334,7 +334,7 @@
                 "vocals": "Laululõikude tuvastamine",
                 "align": "Akordide sidumine sõnadega",
                 "finalize": "Tulemuse salvestamine",
-                "remaining": "Jäänud umbes {seconds} s"
+                "remaining": "Jäänud umbes {seconds}\u00a0s"
             },
             "title": "Akordigeneraator",
             "description": "Lisa YouTube link ja tehisintellekt loob akordide ajaskaala, millega saad kaasa mängida.",
