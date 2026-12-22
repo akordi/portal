@@ -1,5 +1,13 @@
 <script setup>
-import { LxButton, LxForm, LxInfoBox, LxRow, LxTextInput, lxDateUtils } from '@akordi/lx-ui';
+import {
+  LxButton,
+  LxForm,
+  LxInfoBox,
+  LxLoader,
+  LxRow,
+  LxTextInput,
+  lxDateUtils,
+} from '@akordi/lx-ui';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
@@ -418,14 +426,15 @@ onUnmounted(() => {
          live job status (position + ETA) while a job is in flight. The
          snapshot is refreshed on every poll so it can't go stale. -->
     <LxRow v-if="jobStatus">
-      <LxInfoBox :label="progressLabel" :description="progressDescription" variant="info" />
-      <progress
+      <LxLoader
         v-if="live"
-        class="chordgen-progress"
-        :aria-label="progressLabel"
-        :value="live.percent"
-        max="100"
+        kind="progress"
+        variant="bar"
+        :model-value="live.percent / 100"
+        :label="progressLabel"
+        :description="progressDescription"
       />
+      <LxInfoBox v-else variant="info" :label="progressLabel" :description="progressDescription" />
     </LxRow>
     <LxRow v-else-if="idleStatusBox">
       <LxInfoBox
@@ -456,13 +465,3 @@ onUnmounted(() => {
     </LxForm>
   </template>
 </template>
-
-<style scoped>
-progress.chordgen-progress {
-  display: block;
-  width: 100%;
-  height: 0.5rem;
-  margin-top: 0.25rem;
-  accent-color: var(--color-brand);
-}
-</style>
