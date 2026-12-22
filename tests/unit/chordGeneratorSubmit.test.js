@@ -2,6 +2,8 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { mount, flushPromises } from '@vue/test-utils';
 import { ref } from 'vue';
 
+import ChordGeneratorSubmit from '@/views/ChordGeneratorSubmit.vue';
+
 const { submit, getMyJob, getQueue, getMyLimit, pushError } = vi.hoisted(() => ({
   submit: vi.fn(),
   getMyJob: vi.fn(),
@@ -33,8 +35,7 @@ vi.mock('@akordi/lx-ui', () => ({
   lxDateUtils: { formatDateTime: (value) => `fmt:${value}` },
 }));
 vi.mock('@vuelidate/core', () => ({
-  default: () =>
-    ref({ $validate: async () => true, youtubeUrl: { $error: false, $errors: [] } }),
+  default: () => ref({ $validate: async () => true, youtubeUrl: { $error: false, $errors: [] } }),
 }));
 vi.mock('@vuelidate/validators', () => ({
   createI18nMessage: () => (rule) => rule,
@@ -58,8 +59,6 @@ vi.mock('@/stores/useNotifyStore', () => ({
 vi.mock('@/stores/useAuthStore', () => ({
   default: () => ({ isAuthenticated: () => true, login: vi.fn() }),
 }));
-
-import ChordGeneratorSubmit from '@/views/ChordGeneratorSubmit.vue';
 
 const queueSnapshot = (overrides = {}) => ({
   data: {
@@ -129,6 +128,24 @@ describe('ChordGeneratorSubmit persistent status box', () => {
     await vi.advanceTimersByTimeAsync(3000);
     expect(getMyJob).toHaveBeenCalledTimes(2);
     expect(getQueue).toHaveBeenCalledTimes(3);
+  });
+
+  it('shows worker progress while running', async () => {
+    getQueue.mockResolvedValue(queueSnapshot({ running: 1 }));
+    submit.mockResolvedValue({ data: { status: 'pending', id: 'job-1' } });
+    getMyJob.mockResolvedValue({
+      data: { status: 'running', progress: { stage: 'stems', percent: 42, remainingSeconds: 30 } },
+    });
+
+    const wrapper = mount(ChordGeneratorSubmit);
+    await flushPromises();
+    wrapper.findComponent({ name: 'LxForm' }).vm.$emit('action-click', 'submit');
+    await flushPromises();
+
+    const box = wrapper.findComponent({ name: 'LxInfoBox' });
+    expect(box.props('label')).toBe('pages.chordGenerator.progress.stems · 42%');
+    expect(box.props('description')).toContain('pages.chordGenerator.progress.remaining');
+    expect(wrapper.get('progress').element.value).toBe(42);
   });
 
   it('switches the panel to the running state as the job progresses', async () => {

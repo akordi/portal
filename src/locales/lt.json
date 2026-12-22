@@ -324,6 +324,18 @@
             "capoHint": "Su capo {fret} skambės originalia tonacija"
         },
         "chordGenerator": {
+            "progress": {
+                "download": "Atsiunčiamas garso įrašas",
+                "stems": "Atskiriamas vokalas ir akompanimentas",
+                "load": "Ruošiamas garso įrašas",
+                "chords": "Atpažįstami akordai",
+                "beatsync": "Nustatomas ritmas",
+                "whisper": "Nustatomas žodžių laikas",
+                "vocals": "Ieškoma vokalo atkarpų",
+                "align": "Akordai derinami su tekstu",
+                "finalize": "Išsaugomas rezultatas",
+                "remaining": "Liko apie {seconds}\u00a0s"
+            },
             "title": "Akordų generatorius",
             "description": "Įklijuok YouTube nuorodą, ir dirbtinis intelektas sukurs akordų laiko juostą, kuriai galėsi groti kartu.",
             "empty": "Kol kas nėra nė vieno sugeneruoto akordų įrašo.",

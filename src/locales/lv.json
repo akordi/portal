@@ -324,6 +324,18 @@
             "capoHint": "Ar capo {fret}. zīmē skan oriģinālā tonalitāte"
         },
         "chordGenerator": {
+            "progress": {
+                "download": "Lejupielādē audio",
+                "stems": "Atdala vokālu un pavadījumu",
+                "load": "Sagatavo audio",
+                "chords": "Atpazīst akordus",
+                "beatsync": "Nosaka ritmu",
+                "whisper": "Nosaka vārdu laiku",
+                "vocals": "Meklē dziedājuma posmus",
+                "align": "Piesaista akordus tekstam",
+                "finalize": "Saglabā rezultātu",
+                "remaining": "Atlikušas aptuveni {seconds}\u00a0s"
+            },
             "title": "Akordu ģenerators",
             "description": "Ievieto YouTube saiti un mākslīgais intelekts izveidos akordu laika skalu, kurai vari spēlēt līdzi.",
             "empty": "Vēl nav neviena ģenerēta akordu ieraksta.",
