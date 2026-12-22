@@ -52,6 +52,9 @@ const POLL_INTERVAL_MS = 3000;
 const POLL_TIMEOUT_MS = 20 * 60 * 1000;
 let pollTimer = null;
 let pollDeadline = null;
+let unmounted = false;
+// The URL the hidden artist/title belong to.
+let guessedUrl = null;
 
 const limitExhausted = computed(() => limitStatus.value?.remaining === 0);
 
@@ -244,11 +247,20 @@ async function fetchOembedTitle(youtubeUrl) {
 // Never overwrites a value the submitter already typed. Any failure (network,
 // non-200, unparsable) is silently ignored.
 async function guessArtistTitle() {
-  if (!item.value.youtubeUrl || item.value.title) {
+  const { youtubeUrl } = item.value;
+  if (!youtubeUrl) {
     return;
   }
-  const rawTitle = await fetchOembedTitle(item.value.youtubeUrl);
-  if (!rawTitle) {
+  if (guessedUrl !== null && guessedUrl !== youtubeUrl) {
+    item.value.artist = '';
+    item.value.title = '';
+  }
+  guessedUrl = youtubeUrl;
+  if (item.value.title) {
+    return;
+  }
+  const rawTitle = await fetchOembedTitle(youtubeUrl);
+  if (!rawTitle || item.value.youtubeUrl !== youtubeUrl) {
     return;
   }
   const guess = splitArtistTitle(rawTitle);
@@ -293,6 +305,9 @@ async function pollJob(jobId) {
   try {
     const resp = await chordgenSongService.getMyJob(jobId);
     const { data } = resp;
+    if (unmounted) {
+      return;
+    }
     if (data.status === 'done') {
       stopPolling();
       submitting.value = false;
@@ -321,15 +336,19 @@ function startPolling(jobId) {
 }
 
 async function onSubmit() {
+  if (submitting.value) {
+    return;
+  }
+  submitting.value = true;
   const isValid = await v.value.$validate();
   if (!isValid) {
+    submitting.value = false;
     notificationStore.pushError($t('error.validation'));
     return;
   }
   // Last-resort inherit: covers submitting before the URL field ever blurred
   // (e.g. a prefilled/pasted URL followed straight by a submit click).
   await guessArtistTitle();
-  submitting.value = true;
   jobStatus.value = null;
   try {
     const resp = await chordgenSongService.submit({
@@ -338,6 +357,9 @@ async function onSubmit() {
       title: item.value.title,
     });
     const { data } = resp;
+    if (unmounted) {
+      return;
+    }
     if (data.status === 'pending') {
       jobStatus.value = { status: 'pending' };
       startPolling(data.id);
@@ -385,6 +407,7 @@ onMounted(async () => {
   viewStore.goBack = true;
   if (route.query.youtubeUrl) {
     item.value.youtubeUrl = String(route.query.youtubeUrl);
+    guessedUrl = item.value.youtubeUrl;
   }
   if (route.query.artist) {
     item.value.artist = String(route.query.artist);
@@ -399,6 +422,7 @@ onMounted(async () => {
 });
 
 onUnmounted(() => {
+  unmounted = true;
   stopPolling();
 });
 </script>
