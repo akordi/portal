@@ -20,6 +20,11 @@ vi.mock('@akordi/lx-ui', () => ({
     emits: ['action-click'],
     template: '<form><slot /></form>',
   },
+  LxLoader: {
+    name: 'LxLoader',
+    props: ['modelValue', 'kind', 'variant', 'label', 'description'],
+    template: '<div>{{ label }} {{ description }}</div>',
+  },
   LxInfoBox: {
     name: 'LxInfoBox',
     props: ['label', 'description', 'variant'],
@@ -142,10 +147,14 @@ describe('ChordGeneratorSubmit persistent status box', () => {
     wrapper.findComponent({ name: 'LxForm' }).vm.$emit('action-click', 'submit');
     await flushPromises();
 
-    const box = wrapper.findComponent({ name: 'LxInfoBox' });
+    const box = wrapper.getComponent({ name: 'LxLoader' });
     expect(box.props('label')).toBe('pages.chordGenerator.progress.stems · 42%');
     expect(box.props('description')).toContain('pages.chordGenerator.progress.remaining');
-    expect(wrapper.get('progress').element.value).toBe(42);
+    expect(wrapper.getComponent({ name: 'LxLoader' }).props()).toMatchObject({
+      kind: 'progress',
+      variant: 'bar',
+      modelValue: 0.42,
+    });
   });
 
   it('switches the panel to the running state as the job progresses', async () => {
