@@ -78,7 +78,10 @@ async function search(q, more = false) {
     // !more = a fresh query, not a "load more" page; only fresh queries are
     // reported, and only after SEARCH_EVENT_SETTLE_DELAY of no follow-up query.
     if (resp.data.value.length === 0) {
-      if (!more) reportSearchEvent('search_no_results', q);
+      if (!more) {
+        items.value = [];
+        reportSearchEvent('search_no_results', q);
+      }
       return;
     }
     if (!more) reportSearchEvent('search', q);

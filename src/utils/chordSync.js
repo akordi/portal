@@ -3,7 +3,7 @@
 
 /**
  * Extract the 11-character YouTube video id from any common URL shape
- * (watch?v=, youtu.be/, /embed/, /shorts/). Returns '' when none is found.
+ * (watch?v=, youtu.be/, /embed/, /shorts/, /live/). Returns '' when none is found.
  * @param {string} url
  * @returns {string}
  */
@@ -11,7 +11,9 @@ export function youtubeId(url) {
   if (!url) {
     return '';
   }
-  const match = String(url).match(/(?:v=|youtu\.be\/|\/embed\/|\/shorts\/)([A-Za-z0-9_-]{11})/);
+  const match = String(url).match(
+    /(?:v=|youtu\.be\/|\/embed\/|\/shorts\/|\/live\/)([A-Za-z0-9_-]{11})/
+  );
   return match ? match[1] : '';
 }
 

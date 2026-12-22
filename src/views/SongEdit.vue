@@ -30,7 +30,7 @@ const loading = shallowRef(false);
 const notify = useNotifyStore();
 const preloadedArtists = ref([]);
 const withI18nMessage = validations.createI18nMessage({ t: translate.t });
-const item = ref({
+const emptyItem = () => ({
   title: '',
   performersIds: [],
   tagsIds: [],
@@ -38,6 +38,7 @@ const item = ref({
   poetsIds: [],
   youtubeLink: '',
 });
+const item = ref(emptyItem());
 const props = defineProps({
   isNew: {
     type: Boolean,
@@ -182,7 +183,7 @@ async function actionClicked(actionName) {
 
       await akordiService.saveEdit(edit);
       v.value.$reset();
-      item.value = {};
+      item.value = emptyItem();
       notify.pushSuccess($t('songs.save.success'));
       submitting.value = false;
     } catch (err) {

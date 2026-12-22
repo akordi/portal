@@ -111,6 +111,17 @@ describe('SongSearch — search / search_no_results reporting', () => {
     expect(gtagEvent.mock.calls.filter((c) => c[0] === 'search')).toHaveLength(1);
   });
 
+  it('clears the previous results when the next term finds nothing', async () => {
+    search.mockResolvedValueOnce(withResults());
+    search.mockResolvedValue(noResults());
+    const wrapper = mount(SongSearch);
+
+    await type(wrapper, 'song');
+    expect(list(wrapper).props('items')).toHaveLength(1);
+    await type(wrapper, 'songzzz');
+    expect(list(wrapper).props('items')).toEqual([]);
+  });
+
   it('does not report a term abandoned by navigating away (unmount)', async () => {
     search.mockResolvedValue(noResults());
     const wrapper = mount(SongSearch);

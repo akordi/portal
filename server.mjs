@@ -152,7 +152,7 @@ function readTemplate() {
   // deploy replaces files without restarting this process.
   return injectRuntimeConfig(readFileSync(TEMPLATE_PATH, 'utf-8')).replace(
     '</head>',
-    `${FONT_PRELOAD}</head>`
+    () => `${FONT_PRELOAD}</head>`
   );
 }
 
@@ -205,12 +205,14 @@ async function renderPage(url) {
   // during parsing, so it is set before the deferred module entry executes.
   const stateScript = state ? `<script>window.__INITIAL_STATE__=${state}</script>` : '';
 
+  // Replacer functions, not strings: "$&" or "$'" in a song's text would
+  // otherwise be expanded as a replacement pattern.
   const page = template
     .replace(/<html([^>]*)>/, (_match, attrs) => `<html${mergeHtmlAttrs(attrs, htmlAttrs)}>`)
-    .replace('</head>', `${stylesheetLinks(modules)}${headTags}</head>`)
+    .replace('</head>', () => `${stylesheetLinks(modules)}${headTags}</head>`)
     .replace(/<body([^>]*)>/, (_match, attrs) => `<body${attrs} ${bodyAttrs}>${bodyTagsOpen}`)
-    .replace('<div id="app"></div>', `<div id="app">${html}</div>${stateScript}`)
-    .replace('</body>', `${bodyTags}</body>`);
+    .replace('<div id="app"></div>', () => `<div id="app">${html}</div>${stateScript}`)
+    .replace('</body>', () => `${bodyTags}</body>`);
   return { page, status: status || 200, redirect };
 }
 

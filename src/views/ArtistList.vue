@@ -1,7 +1,7 @@
 <script setup>
 import akordiService from '@/services/akordiService';
 import { LxList, LxLoaderView, LxValuePicker } from '@akordi/lx-ui';
-import { computed, onMounted, ref, watch } from 'vue';
+import { onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { listTexts } from '@/utils/texts';
 
@@ -15,8 +15,7 @@ const route = useRoute();
 const translate = useI18n();
 const $t = translate.t;
 const viewStore = useViewStore();
-const letterParam = computed(() => route.params.letter);
-const letter = ref();
+const letter = ref(route.params.letter || '0');
 const notificationStore = useNotifyStore();
 const items = ref([]);
 const loading = ref(true);
@@ -48,18 +47,16 @@ async function loadLetters() {
 }
 
 async function loadArtists() {
-  if (!letter.value) {
-    letter.value = '0';
-    router.push({ name: 'akordiArtistLetter', params: { letter: '0' } });
-  }
+  const requestedLetter = letter.value;
   try {
     loading.value = true;
     const resp = await akordiService.getArtists({
       size: 200,
       page: page.value,
-      letter: letter.value,
+      letter: requestedLetter,
       sort: 'title,asc',
     });
+    if (requestedLetter !== letter.value) return;
 
     if (page.value === 0) {
       items.value = resp.data.content.map((artist) => ({
@@ -81,7 +78,7 @@ async function loadArtists() {
     notificationStore.pushError($t('pages.songSearch.search.error'));
     throw err;
   } finally {
-    loading.value = false;
+    if (requestedLetter === letter.value) loading.value = false;
   }
 }
 
@@ -98,17 +95,20 @@ function loadMore() {
   loadArtists();
 }
 function changeLetter(id) {
-  letterParam.value = id;
-  letter.value = id;
-  page.value = 0;
+  if (!id || id === route.params.letter) return;
   router.push({ name: 'akordiArtistLetter', params: { letter: id } });
 }
-watch(route, () => {
-  loadArtists();
-});
+watch(
+  () => route.params.letter,
+  (value) => {
+    letter.value = value || '0';
+    page.value = 0;
+    loadArtists();
+  },
+  { flush: 'post' }
+);
 
 onMounted(async () => {
-  letter.value = letterParam.value;
   await loadLetters();
   loadArtists();
   viewStore.goBack = true;
@@ -126,7 +126,7 @@ onMounted(async () => {
       variant="tags"
       @update:modelValue="changeLetter"
       :items="letters"
-      v-model="letter"
+      :model-value="letter"
     />
   </LxLoaderView>
   <br />
