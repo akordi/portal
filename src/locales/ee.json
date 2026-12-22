@@ -324,6 +324,18 @@
             "capoHint": "Capo {fret}. vahel kõlab originaalhelistikus"
         },
         "chordGenerator": {
+            "progress": {
+                "download": "Heli allalaadimine",
+                "stems": "Laulu ja saate eraldamine",
+                "load": "Heli ettevalmistamine",
+                "chords": "Akordide tuvastamine",
+                "beatsync": "Rütmi tuvastamine",
+                "whisper": "Sõnade ajastamine",
+                "vocals": "Laululõikude tuvastamine",
+                "align": "Akordide sidumine sõnadega",
+                "finalize": "Tulemuse salvestamine",
+                "remaining": "Jäänud umbes {seconds} s"
+            },
             "title": "Akordigeneraator",
             "description": "Lisa YouTube link ja tehisintellekt loob akordide ajaskaala, millega saad kaasa mängida.",
             "empty": "Ühtegi genereeritud akordikirjet veel ei ole.",

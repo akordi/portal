@@ -324,6 +324,18 @@
             "capoHint": "Con cejilla en el traste {fret} suena en la tonalidad original"
         },
         "chordGenerator": {
+            "progress": {
+                "download": "Descargando el audio",
+                "stems": "Separando la voz del acompañamiento",
+                "load": "Preparando el audio",
+                "chords": "Identificando acordes",
+                "beatsync": "Detectando el ritmo",
+                "whisper": "Sincronizando las palabras",
+                "vocals": "Detectando la voz",
+                "align": "Alineando los acordes con la letra",
+                "finalize": "Guardando el resultado",
+                "remaining": "Quedan unos {seconds} s"
+            },
             "title": "Generador de acordes",
             "description": "Pega un enlace de YouTube y la inteligencia artificial creará una línea de tiempo de acordes para que puedas tocar junto a ella.",
             "empty": "Todavía no hay ninguna canción generada.",

@@ -146,7 +146,13 @@ const idleStatusBox = computed(() => {
 // label is the job state, description carries queue position + ETA. One
 // persistent component for both states, so nothing visually swaps out on
 // submit (the busy spinner on the submit button already signals activity).
+const live = computed(() =>
+  jobStatus.value?.status === 'running' ? jobStatus.value.progress : null
+);
 const progressLabel = computed(() => {
+  if (live.value) {
+    return `${$t(`pages.chordGenerator.progress.${live.value.stage}`)} · ${live.value.percent}%`;
+  }
   if (jobStatus.value?.status === 'running') {
     return $t('pages.chordGenerator.status.running');
   }
@@ -154,6 +160,9 @@ const progressLabel = computed(() => {
 });
 
 const progressDescription = computed(() => {
+  if (live.value) {
+    return $t('pages.chordGenerator.progress.remaining', { seconds: live.value.remainingSeconds });
+  }
   if (jobStatus.value?.status !== 'pending') {
     return '';
   }
@@ -410,6 +419,7 @@ onUnmounted(() => {
          snapshot is refreshed on every poll so it can't go stale. -->
     <LxRow v-if="jobStatus">
       <LxInfoBox :label="progressLabel" :description="progressDescription" variant="info" />
+      <progress v-if="live" :aria-label="progressLabel" :value="live.percent" max="100" />
     </LxRow>
     <LxRow v-else-if="idleStatusBox">
       <LxInfoBox
