@@ -67,12 +67,12 @@ const createSongbookModal = ref();
 const authRequiredModal = ref();
 const userLists = ref([]);
 const loadingLists = ref(false);
-const userListSelected = ref([]);
 const selectedLists = ref([]);
 const loadingStates = ref({}); // To track per-list loading
 const newSongbookName = ref('');
 const creatingSongbook = ref(false);
 const songUrlParam = computed(() => route.params.url);
+const songId = computed(() => akordiService.parseUrl(songUrlParam.value));
 // The song this page is for, when it was already fetched: during SSR the
 // route prefetch (src/ssr/prefetch.js) filled the store before rendering, and
 // in the browser that state arrives via window.__INITIAL_STATE__ (main.js).
@@ -385,6 +385,12 @@ const removeEventListeners = () => {
 };
 
 watch(autoScrollerSpeed, (level) => {
+  clearTimeout(restartingTimeout);
+  if (level === 0) {
+    pauseAutoScroll.value = false;
+    resetAnimationFrames();
+    return;
+  }
   speedPxPerSec = levelToPxSpeed(level);
   startAutoScroll();
 });
@@ -450,21 +456,25 @@ async function restoreTransposePreference() {
   if (!isAuthorized || !item.value.id) {
     return;
   }
+  const { id } = item.value;
   let transposeOffset = 0;
   try {
-    const preferences = await accountPreferencesStore.getSongPreferences(item.value.id);
+    const preferences = await accountPreferencesStore.getSongPreferences(id);
     transposeOffset = preferences.transposeOffset || 0;
   } catch (err) {
     notificationStore.pushError($t('pages.akordiSongView.transposeLoadError'));
   }
-  applyTranspose(transposeOffset);
+  if (id === item.value.id) applyTranspose(transposeOffset);
 }
 
 // Browser-only fetch, for a song the SSR render didn't hand over (client-side
 // navigation, or a page whose SSR prefetch failed and rendered the shell).
 const loadSong = async () => {
+  const id = songId.value;
+  const isCurrent = () => id === songId.value;
   try {
     const song = await songStore.load(songUrlParam.value);
+    if (!isCurrent()) return;
     applySong(song);
     redirectToCanonicalSlug(song);
     await Promise.all([
@@ -472,10 +482,10 @@ const loadSong = async () => {
       songStore.loadRelated(song.mainArtist.id, song.id),
     ]);
   } catch (err) {
-    notificationStore.pushError('Failed to load song');
+    if (isCurrent()) notificationStore.pushError('Failed to load song');
     throw err;
   } finally {
-    loading.value = false;
+    if (isCurrent()) loading.value = false;
   }
 };
 
@@ -555,8 +565,7 @@ async function createSongbookAndAddSong() {
     await akordiAdminListService.addSong(list.id, item.value.id);
 
     userLists.value.unshift(list);
-    userListSelected.value.push(list.id);
-    selectedLists.value = userListSelected.value.map((id) => String(id));
+    selectedLists.value.push(list.id);
     newSongbookName.value = '';
     notificationStore.pushSuccess($t('pages.akordiSongView.createSongbook.success'));
     createSongbookModal.value?.close();
@@ -598,8 +607,7 @@ async function actionClicked(action) {
       }));
 
       const songbooksResp = await akordiAdminListService.getSongSongbooks(item.value.id);
-      userListSelected.value = songbooksResp.data || [];
-      selectedLists.value = userListSelected.value?.map((id) => String(id));
+      selectedLists.value = (songbooksResp.data || []).map(String);
 
       addToListModal.value.open();
     } catch (err) {
@@ -674,26 +682,16 @@ async function toggleListSelection(listId, value) {
   try {
     if (value) {
       await akordiAdminListService.addSong(listId, item.value.id);
-      userListSelected.value.push(listId);
+      selectedLists.value.push(listId);
       notificationStore.pushSuccess($t('pages.akordiSongView.addToList.success'));
     } else {
       await akordiAdminListService.removeSong(listId, item.value.id);
-      userListSelected.value = userListSelected.value.filter((id) => id !== listId);
+      selectedLists.value = selectedLists.value.filter((id) => id !== listId);
       notificationStore.pushSuccess($t('pages.akordiSongView.removeFromList.success'));
     }
-    selectedLists.value = userListSelected.value.map((id) => String(id));
   } catch (err) {
-    if (value) {
-      notificationStore.pushError($t('pages.akordiSongView.addToList.error'));
-      // Revert checkbox state
-      selectedLists.value = selectedLists.value.filter((id) => id !== String(listId));
-    } else {
-      notificationStore.pushError($t('pages.akordiSongView.removeFromList.error'));
-      // Revert checkbox state
-      if (!selectedLists.value.includes(String(listId))) {
-        selectedLists.value.push(String(listId));
-      }
-    }
+    const failedAction = value ? 'addToList' : 'removeFromList';
+    notificationStore.pushError($t(`pages.akordiSongView.${failedAction}.error`));
   } finally {
     loadingStates.value[listId] = false;
   }
@@ -719,7 +717,7 @@ onMounted(async () => {
 // search, related links), so load it here. flush: 'post' skips the run when
 // the navigation leaves this view and it unmounts instead.
 watch(
-  () => akordiService.parseUrl(songUrlParam.value),
+  songId,
   (id, previousId) => {
     if (id === previousId) return;
     stopAutoScroll();
@@ -1038,7 +1036,7 @@ onUnmounted(() => {
       <LxCheckbox
         :id="'list-' + list.id"
         :label="list.title"
-        :model-value="selectedLists.includes(String(list.id))"
+        :model-value="selectedLists.includes(list.id)"
         :disabled="loadingStates[list.id]"
         @update:model-value="(val) => toggleListSelection(list.id, val)"
       />

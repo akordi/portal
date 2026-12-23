@@ -350,9 +350,9 @@ useIntervalFn(() => {
 async function continueSession() {
   try {
     await authStore.extendSession();
-    notify.pushSuccess($t('shell.notifications.sessionContinued'));
+    notify.pushSuccess($t('lx.shell.notifications.sessionContinued'));
   } catch (err) {
-    notify.pushError($t('shell.notifications.sessionContinuedFailed'));
+    notify.pushError($t('lx.shell.notifications.sessionContinuedFailed'));
     if (err.response?.status === 401) {
       logout();
     }
@@ -364,7 +364,7 @@ async function continueSession() {
 invoke(async () => {
   // @ts-ignore
   await until(() => authStore.showSessionEndCountdown).toBe(true);
-  notify.pushWarning($t('shell.notifications.sessionEndingSoon'));
+  notify.pushWarning($t('lx.shell.notifications.sessionEndingSoon'));
 });
 
 function idleModalPrimary() {

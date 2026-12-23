@@ -255,6 +255,7 @@
     "pages": {
         "chordsLibrary": {
             "title": "Akordide kogu",
+            "noChords": "Selles helistikus akorde pole.",
             "description": "Siit leiate kõik toetatud akordid.",
             "showGuitarChords": {
                 "label": "Kitarr"

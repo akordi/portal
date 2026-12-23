@@ -26,6 +26,7 @@ const router = useRouter();
 const route = useRoute();
 const origin = siteOrigin(inject('appConfig', null));
 const artistUrlParam = computed(() => route.params.url);
+const artistId = computed(() => akordiService.parseUrl(artistUrlParam.value));
 const viewStore = useViewStore();
 const notificationStore = useNotifyStore();
 const artistStore = useArtistStore();
@@ -108,9 +109,12 @@ useHead({
 });
 
 async function loadArtist() {
+  const id = artistId.value;
+  const isCurrent = () => id === artistId.value;
   loading.value = true;
   try {
     const loaded = await artistStore.load(artistUrlParam.value);
+    if (!isCurrent()) return;
     // Server-side a mismatched slug is a 301; this covers in-app navigation.
     if (loaded.url !== pagePath.value) {
       router.replace({
@@ -120,9 +124,9 @@ async function loadArtist() {
     }
     viewStore.title = loaded.title;
   } catch {
-    notificationStore.pushError('Failed to load songs');
+    if (isCurrent()) notificationStore.pushError('Failed to load songs');
   } finally {
-    loading.value = false;
+    if (isCurrent()) loading.value = false;
   }
 }
 
@@ -137,7 +141,7 @@ onMounted(async () => {
 
 // Same view, different artist (e.g. picked from the header search).
 watch(
-  () => akordiService.parseUrl(artistUrlParam.value),
+  artistId,
   async (id, previousId) => {
     if (id !== previousId) await loadArtist();
   },

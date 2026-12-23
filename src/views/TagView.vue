@@ -34,6 +34,7 @@ const tagStore = useTagStore();
 const origin = siteOrigin(inject('appConfig', null));
 
 const urlParam = computed(() => route.params.url);
+const tagId = computed(() => akordiService.parseUrl(urlParam.value));
 // Set when the server prefetched this tag; otherwise loaded on mount.
 const tag = computed(() => tagStore.tagFor(urlParam.value));
 const loading = ref(!tag.value);
@@ -82,17 +83,20 @@ function showHeader() {
 }
 
 async function loadTag() {
+  const id = tagId.value;
+  const isCurrent = () => id === tagId.value;
   loading.value = true;
   try {
     const loaded = await tagStore.load(urlParam.value);
+    if (!isCurrent()) return;
     if (loaded.url && loaded.url !== `/tag/${urlParam.value}`) {
       router.replace({ name: 'tagView', params: { url: tagUrlParam(loaded) } });
     }
     showHeader();
   } catch {
-    notificationStore.pushError($t('pages.tagView.list.error'));
+    if (isCurrent()) notificationStore.pushError($t('pages.tagView.list.error'));
   } finally {
-    loading.value = false;
+    if (isCurrent()) loading.value = false;
   }
 }
 
@@ -161,7 +165,7 @@ onMounted(async () => {
 
 // The view stays mounted when navigating from one tag straight to another.
 watch(
-  () => akordiService.parseUrl(urlParam.value),
+  tagId,
   async (id, previousId) => {
     if (id !== previousId && id !== null) await loadTag();
   },

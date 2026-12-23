@@ -13,11 +13,14 @@ import songSummary from '@/utils/songSummary';
 export default defineStore('songStore', () => {
   const song = ref(null);
   const relatedSongs = ref([]);
+  let latestId = null;
 
   async function load(urlParam) {
-    const resp = await akordiService.getSong(akordiService.parseUrl(urlParam));
-    song.value = resp.data;
-    return song.value;
+    const id = akordiService.parseUrl(urlParam);
+    latestId = id;
+    const resp = await akordiService.getSong(id);
+    if (id === latestId) song.value = resp.data;
+    return resp.data;
   }
 
   /**
@@ -45,6 +48,7 @@ export default defineStore('songStore', () => {
       offset: 0,
       sort: 'title,asc',
     });
+    if (song.value?.id !== excludeSongId) return;
     relatedSongs.value = resp.data.content
       .filter((related) => related.id !== excludeSongId)
       .slice(0, 10)

@@ -58,7 +58,7 @@ onMounted(async () => {
         router.push({ name: 'dashboard' });
       }
     } else {
-      notificationStore.pushError(translate.t('shell.notifications.unknownState'));
+      notificationStore.pushError(translate.t('lx.shell.notifications.unknownState'));
     }
   }
 });
