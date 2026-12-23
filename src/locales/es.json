@@ -255,6 +255,7 @@
     "pages": {
         "chordsLibrary": {
             "title": "Biblioteca de acordes",
+            "noChords": "No hay acordes en este tono.",
             "description": "Aquí puedes encontrar todos los acordes compatibles.",
             "showGuitarChords": {
                 "label": "Guitarra"

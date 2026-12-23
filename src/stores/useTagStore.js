@@ -20,28 +20,36 @@ export default defineStore('tagStore', () => {
   const songs = ref([]);
   const total = ref(0);
   const page = ref(0);
+  let generation = 0;
 
   async function load(urlParam) {
     const id = akordiService.parseUrl(urlParam);
+    generation += 1;
+    const request = generation;
     const [tagResp, songsResp, popularResp] = await Promise.all([
       akordiService.getTag(id),
       songsQuery(id, { size: PAGE_SIZE, sort: 'title,asc', page: 0 }),
       songsQuery(id, { size: POPULAR_COUNT, sort: 'songTop.visitsWeekly,desc', page: 0 }),
     ]);
-    tag.value = tagResp.data;
-    songs.value = songsResp.data.content.map(songSummary);
-    total.value = songsResp.data.totalElements;
-    page.value = 0;
-    popular.value = popularResp.data.content.map(songSummary);
-    return tag.value;
+    if (request === generation) {
+      tag.value = tagResp.data;
+      songs.value = songsResp.data.content.map(songSummary);
+      total.value = songsResp.data.totalElements;
+      page.value = 0;
+      popular.value = popularResp.data.content.map(songSummary);
+    }
+    return tagResp.data;
   }
 
   async function loadMore() {
-    const resp = await songsQuery(tag.value.id, {
+    const request = generation;
+    const { id } = tag.value;
+    const resp = await songsQuery(id, {
       size: PAGE_SIZE,
       sort: 'title,asc',
       page: page.value + 1,
     });
+    if (request !== generation || tag.value.id !== id) return;
     page.value += 1;
     songs.value = [...songs.value, ...resp.data.content.map(songSummary)];
   }

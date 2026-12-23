@@ -255,6 +255,7 @@
     "pages": {
         "chordsLibrary": {
             "title": "Akordu bibliotēka",
+            "noChords": "Šajā tonacijā akordu nav.",
             "description": "Šeit jūs varat atrast visus atbalstītos akordus.",
             "showGuitarChords": {
                 "label": "Ģitāra"

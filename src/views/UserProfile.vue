@@ -30,7 +30,7 @@ const logout = async () => {
       window.location.href = resp.data.logout_url;
     } else {
       await router.push({ name: 'home' });
-      notification.pushSuccess(t.t('shell.notifications.logOut'));
+      notification.pushSuccess(t.t('lx.shell.notifications.logoutSuccess'));
     }
   } catch (err) {
     notification.pushError(`${t.t('errors.unexpectedError')} ${err.message}`);

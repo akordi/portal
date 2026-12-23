@@ -255,6 +255,7 @@
     "pages": {
         "chordsLibrary": {
             "title": "Akordų biblioteka",
+            "noChords": "Šioje tonacijoje akordų nėra.",
             "description": "Čia galite rasti visus palaikomus akordus.",
             "showGuitarChords": {
                 "label": "Gitara"
