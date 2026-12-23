@@ -1,6 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 
+import useArtistStore from '@/stores/useArtistStore';
+import useSongStore from '@/stores/useSongStore';
+import useTagStore from '@/stores/useTagStore';
+
 vi.hoisted(() => vi.resetModules());
 
 const api = vi.hoisted(() => ({
@@ -12,10 +16,6 @@ const api = vi.hoisted(() => ({
 vi.mock('@/services/akordiService', () => ({
   default: { parseUrl: (url) => Number.parseInt(url, 10), ...api },
 }));
-
-import useArtistStore from '@/stores/useArtistStore';
-import useSongStore from '@/stores/useSongStore';
-import useTagStore from '@/stores/useTagStore';
 
 const songsPage = (id) => ({
   data: { content: [{ id, title: `Song ${id}`, url: `/song/${id}` }], totalElements: 300 },
@@ -55,6 +55,26 @@ describe.each([
   ['artist', useArtistStore, api.getArtist, 'artistFor'],
   ['tag', useTagStore, api.getTag, 'tagFor'],
 ])('%s store', (_, useStore, request, getter) => {
+  it('rejects the first response after navigating A to B to A', async () => {
+    let finish;
+    request
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            finish = resolve;
+          })
+      )
+      .mockResolvedValueOnce({ data: { id: 2 } })
+      .mockResolvedValueOnce({ data: { id: 1, title: 'new' } });
+    const store = useStore();
+    const first = store.load('1-a');
+    await store.load('2-b');
+    await store.load('1-a');
+    finish({ data: { id: 1, title: 'old' } });
+    await first;
+    expect(store[getter]('1-a').title).toBe('new');
+  });
+
   it('keeps the latest requested item when an earlier response arrives last', async () => {
     const respond = deferById(request);
     const store = useStore();

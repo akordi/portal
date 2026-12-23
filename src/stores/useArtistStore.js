@@ -7,17 +7,18 @@ import songSummary from '@/utils/songSummary';
 export default defineStore('artistStore', () => {
   const artist = ref(null);
   const songs = ref([]);
-  let latestId = null;
+  let generation = 0;
 
   async function load(urlParam) {
     const id = akordiService.parseUrl(urlParam);
-    latestId = id;
+    generation += 1;
+    const request = generation;
     const [artistResp, songsResp] = await Promise.all([
       akordiService.getArtist(id),
       // The whole catalogue in one request: the page has no paging.
       akordiService.getSongs({ 'artist.id': id, size: 5000, offset: 0, sort: 'title,asc' }),
     ]);
-    if (id === latestId) {
+    if (request === generation) {
       artist.value = artistResp.data;
       songs.value = songsResp.data.content.map(songSummary);
     }

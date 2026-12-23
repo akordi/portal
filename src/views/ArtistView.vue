@@ -108,9 +108,12 @@ useHead({
   ),
 });
 
+let loadGeneration = 0;
 async function loadArtist() {
+  loadGeneration += 1;
+  const request = loadGeneration;
   const id = artistId.value;
-  const isCurrent = () => id === artistId.value;
+  const isCurrent = () => request === loadGeneration && id === artistId.value;
   loading.value = true;
   try {
     const loaded = await artistStore.load(artistUrlParam.value);

@@ -83,6 +83,7 @@ const prefetchedSong = songStore.songFor(songUrlParam.value);
 const bodyTransposedIndex = ref(0);
 const item = ref({});
 const loading = ref(!prefetchedSong);
+let loadGeneration = 0;
 
 // Head tags must be registered synchronously in setup(): useHead() relies on
 // inject() to find the per-request head instance created in createApp.js.
@@ -453,6 +454,7 @@ function redirectToCanonicalSlug(song) {
 // preference, so it is applied only in the browser, on top of the sheet
 // already rendered in its written key.
 async function restoreTransposePreference() {
+  const request = loadGeneration;
   if (!isAuthorized || !item.value.id) {
     return;
   }
@@ -462,16 +464,19 @@ async function restoreTransposePreference() {
     const preferences = await accountPreferencesStore.getSongPreferences(id);
     transposeOffset = preferences.transposeOffset || 0;
   } catch (err) {
+    if (request !== loadGeneration) return;
     notificationStore.pushError($t('pages.akordiSongView.transposeLoadError'));
   }
-  if (id === item.value.id) applyTranspose(transposeOffset);
+  if (request === loadGeneration && id === item.value.id) applyTranspose(transposeOffset);
 }
 
 // Browser-only fetch, for a song the SSR render didn't hand over (client-side
 // navigation, or a page whose SSR prefetch failed and rendered the shell).
 const loadSong = async () => {
+  loadGeneration += 1;
+  const request = loadGeneration;
   const id = songId.value;
-  const isCurrent = () => id === songId.value;
+  const isCurrent = () => request === loadGeneration && id === songId.value;
   try {
     const song = await songStore.load(songUrlParam.value);
     if (!isCurrent()) return;
@@ -482,7 +487,8 @@ const loadSong = async () => {
       songStore.loadRelated(song.mainArtist.id, song.id),
     ]);
   } catch (err) {
-    if (isCurrent()) notificationStore.pushError('Failed to load song');
+    if (!isCurrent()) return;
+    notificationStore.pushError('Failed to load song');
     throw err;
   } finally {
     if (isCurrent()) loading.value = false;
@@ -728,6 +734,7 @@ watch(
 );
 
 onUnmounted(() => {
+  loadGeneration += 1;
   removeEventListeners();
   clearTimeout(restartingTimeout);
   stopAutoScroll();

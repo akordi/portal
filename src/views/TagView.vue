@@ -82,9 +82,12 @@ function showHeader() {
   viewStore.goBack = true;
 }
 
+let loadGeneration = 0;
 async function loadTag() {
+  loadGeneration += 1;
+  const request = loadGeneration;
   const id = tagId.value;
-  const isCurrent = () => id === tagId.value;
+  const isCurrent = () => request === loadGeneration && id === tagId.value;
   loading.value = true;
   try {
     const loaded = await tagStore.load(urlParam.value);
