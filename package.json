@@ -20,28 +20,28 @@
     "@ory/client": "^1.22.66",
     "@tombatossals/chords-db": "^0.5.1",
     "@vue/devtools-api": "^8.2.1",
-    "@vue/server-renderer": "^3.5.47",
+    "@vue/server-renderer": "^3.5.48",
     "@vuelidate/core": "^2.0.3",
     "@vuelidate/validators": "^2.0.4",
     "@vueuse/core": "^15.1.0",
     "@vueuse/head": "^2.0.0",
     "@zzdats/prettier-config": "^1.0.0",
     "abcjs": "^6.7.3",
-    "axios": "1.22.0",
+    "axios": "1.23.0",
     "chord-transposer": "^3.0.9",
     "http-proxy": "^1.18.1",
     "pinia": "^4.1.1",
     "sirv": "^3.0.2",
-    "vue": "^3.5.47",
+    "vue": "^3.5.48",
     "vue-gtag": "3.7.1",
-    "vue-i18n": "11.5.2",
-    "vue-router": "5.7.3"
+    "vue-i18n": "11.6.0",
+    "vue-router": "5.7.7"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.7",
     "@eslint/js": "^10.0.1",
     "@vercel/nft": "^1.11.23",
-    "@vitejs/plugin-vue": "^6.1.1",
+    "@vitejs/plugin-vue": "^6.1.2",
     "@vue/test-utils": "^2.6.0",
     "@zzdats/prettier-config": "^1.0.0",
     "eslint": "^10.17.0",
@@ -51,16 +51,16 @@
     "eslint-import-resolver-node": "^0.4.0",
     "eslint-plugin-import": "^2.32.0",
     "eslint-plugin-prettier": "^5.5.7",
-    "eslint-plugin-vue": "^10.13.0",
-    "globals": "^17.15.0",
+    "eslint-plugin-vue": "^10.14.0",
+    "globals": "^17.15.1",
     "jsdom": "^31.3.0",
     "prettier": "^3.10.3",
-    "vite": "8.4.4",
+    "vite": "8.4.6",
     "vite-plugin-html": "^3.2.2",
     "vite-plugin-mkcert": "^2.1.0",
     "vitest": "^5.1.2"
   },
   "overrides": {
-    "axios": "1.22.0"
+    "axios": "1.23.0"
   }
 }
