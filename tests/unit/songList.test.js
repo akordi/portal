@@ -1,7 +1,11 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { getSongs, push } = vi.hoisted(() => ({ getSongs: vi.fn(), push: vi.fn() }));
+const { getSongs, push, pushError } = vi.hoisted(() => ({
+  getSongs: vi.fn(),
+  push: vi.fn(),
+  pushError: vi.fn(),
+}));
 
 vi.mock('@akordi/lx-ui', () => ({
   LxList: {
@@ -16,7 +20,7 @@ vi.mock('@/services/akordiService', () => ({ default: { getSongs } }));
 vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: (key) => key }) }));
 vi.mock('vue-router', () => ({ useRouter: () => ({ push }) }));
 vi.mock('@/stores/useViewStore', () => ({ default: () => ({ goBack: false }) }));
-vi.mock('@/stores/useNotifyStore', () => ({ default: () => ({ pushError: vi.fn() }) }));
+vi.mock('@/stores/useNotifyStore', () => ({ default: () => ({ pushError }) }));
 vi.mock('@/utils/texts', () => ({ listTexts: () => ({}) }));
 
 import SongListNew from '@/views/SongListNew.vue';
@@ -54,5 +58,15 @@ describe.each([
       name: `${section}SongView`,
       params: { url: '2-song' },
     });
+  });
+
+  it('shows its own error when loading fails', async () => {
+    const down = new Error('down');
+    getSongs.mockRejectedValue(down);
+    const errorHandler = vi.fn();
+    mount(view, { global: { config: { errorHandler } } });
+    await flushPromises();
+    expect(pushError).toHaveBeenCalledWith(`pages.${section}.list.error`);
+    expect(errorHandler.mock.calls[0][0]).toBe(down);
   });
 });

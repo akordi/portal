@@ -53,14 +53,14 @@ async function loadSongs() {
   }
 }
 
-function loadMore() {
+async function loadMore() {
   page.value += 1;
-  loadSongs();
+  await loadSongs();
 }
 
 onMounted(async () => {
   viewStore.goBack = true;
-  loadSongs();
+  await loadSongs();
 });
 
 function actionClicked(action, id) {
