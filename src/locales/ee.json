@@ -1,12 +1,12 @@
 {
     "title": {
-        "default": "Akordid.ee",
-        "prefix": "Eesti laulude akordid, tablatuurid ja sõnad - ",
-        "fullName": "Akordid.ee",
-        "fullNameFormatted": "Akordid.ee",
-        "subheader": "Laulusõnade, akordide ja tablatuuride hoidla",
+        "default": "Akordi.ee",
+        "prefix": "Eesti laulude akordid, tabulatuurid ja sõnad - ",
+        "fullName": "Akordi.ee",
+        "fullNameFormatted": "Akordi.ee",
+        "subheader": "Laulusõnade, akordide ja tabulatuuride hoidla",
         "shortName": "Akordid",
-        "description": "Otsige akorde ja laulusõnu eesti lauludele ning leidke tuhandeid populaarseid laule andmebaasist."
+        "description": "Otsige eesti laulude akorde ja sõnu ning leidke andmebaasist tuhandeid populaarseid laule."
     },
     "lx": {
         "shell": {
@@ -38,10 +38,10 @@
             "themeLight": "Hele režiim",
             "themeDark": "Tume režiim",
             "themeContrast": "Kontrastne režiim",
-            "animations": "Vähenda liigutusi",
+            "animations": "Vähenda liikumist",
             "transparency": "Vähenda läbipaistvust",
             "fonts": "Seadme fondid",
-            "touchMode": "Puute režiim",
+            "touchMode": "Puuterežiim",
             "reduceMotionOff": "Ei",
             "reduceMotionOn": "Jah",
             "reduceTransparencyOff": "Ei",
@@ -58,7 +58,7 @@
             "menu": "Menüü",
             "showAllLabel": "Rohkem",
             "megaMenuTitle": "Rakendused",
-            "successSvgTitle": "Edukalt teade",
+            "successSvgTitle": "Edukas teade",
             "warningSvgTitle": "Hoiatus",
             "errorSvgTitle": "Viga",
             "infoSvgTitle": "Teave",
@@ -115,7 +115,7 @@
                 "notFound": "Midagi ei leitud päringule",
                 "details": "Kõik tulemused"
             },
-            "themeLabel": "Ligipääsetavuse menüü",
+            "themeLabel": "Juurdepääsetavuse menüü",
             "defaultBackTooltip": "Tagasi",
             "breadcrumbsTooltip": "Lisajaotised"
         },
@@ -264,14 +264,14 @@
                 "label": "Ukulele"
             },
             "showBaritoneUkuleleChords": {
-                "label": "Bariton ukulele"
+                "label": "Baritonukulele"
             },
             "instrument": "Instrument",
             "key": "Helistik"
         },
         "dashboard": {
             "title": "Avaleht",
-            "disclaimer": "Kogu siin leiduva sisu on mõeldud ainult õppeotstarbeks. Paljud siin leiduvaid laule on kasutajate interpretatsioonid ja võivad täpselt ei vasta originaalile. Kui siin on sinu laul ja sa ei taha, et teised seda õpiksid, või on tekkinud küsimusi või kommentaare, kirjuta info[at]akordi.lv.",
+            "disclaimer": "Kogu siinne sisu on mõeldud ainult õppeotstarbeks. Paljud siinsed laulud on kasutajate tõlgendused ega pruugi originaaliga täpselt kokku langeda. Kui siin on teie laul ja te ei soovi, et teised seda õpiksid, või kui teil on küsimusi või kommentaare, kirjutage aadressil info[at]akordi.lv.",
             "featuredLink": "Vaata laule",
             "featuredSongs": "Populaarseimad:"
         },
@@ -280,7 +280,7 @@
         },
         "songSearch": {
             "title": "Laulude otsing",
-            "description": "Kasutage otsingut ja leidke akordid.ee lauludest midagi mängimiseks",
+            "description": "Kasutage otsingut ja leidke akordi.ee laulude seast midagi mängimiseks",
             "search": {
                 "error": "Viga laulude otsimisel. Palun proovige hiljem uuesti."
             }
@@ -294,7 +294,7 @@
         },
         "songListTop": {
             "title": "Populaarseimad laulud",
-            "description": "Eelmise nädala populaarseimad laulud, mida on vaadanud ja mänginud teised kasutajad",
+            "description": "Eelmise nädala populaarseimad laulud, mida teised kasutajad on vaadanud ja mänginud",
             "list": {
                 "error": "Viga laulude laadimisel. Palun proovige hiljem uuesti."
             }
@@ -305,18 +305,18 @@
         },
         "songNew": {
             "title": "Esita laul",
-            "description": "Siin saate esitada laulu, et see lisataks portaali. Leht on mõeldud ainult eesti lauludele (laulu keelel pole tähtsust). See kontrollitakse ja lisatakse andmebaasi."
+            "description": "Siin saate esitada laulu portaali lisamiseks. Leht on mõeldud ainult eesti lauludele (laulu keel ei ole oluline). Laul vaadatakse üle ja lisatakse andmebaasi."
         },
         "playAlong": {
             "toggle": "Mängi kaasa",
-            "hint": "Esita YouTube video ja jälgi akorde reaalajas.",
+            "hint": "Pange YouTube'i video mängima ja jälgige akorde reaalajas.",
             "exit": "Tagasi teksti juurde",
             "nowPlaying": "Praegu kõlab",
             "nextChord": "Järgmine",
             "changesIn": "pärast",
             "songEnd": "Laulu lõpp",
             "seconds": "s",
-            "generateOwn": "Sellel laulul pole akordide ajaskaalat? Proovi seda ise genereerida.",
+            "generateOwn": "Sellel laulul pole akordide ajaskaalat? Proovige see ise genereerida.",
             "speed": "Kiirus",
             "transpose": "Transponeeri",
             "transposeUp": "Pooltoon kõrgemale",
@@ -338,18 +338,18 @@
                 "remaining": "Jäänud umbes {seconds}\u00a0s"
             },
             "title": "Akordigeneraator",
-            "description": "Lisa YouTube link ja tehisintellekt loob akordide ajaskaala, millega saad kaasa mängida.",
+            "description": "Lisage YouTube'i link ja tehisintellekt loob akordide ajaskaala, mille järgi saate kaasa mängida.",
             "empty": "Ühtegi genereeritud akordikirjet veel ei ole.",
             "add": "Genereeri uus",
             "submitTitle": "Genereeri akordid",
             "form": {
-                "youtubeUrl": "YouTube link",
+                "youtubeUrl": "YouTube'i link",
                 "youtubeUrlHint": "Tuvastame pealkirja ja esitaja automaatselt videost.",
                 "submit": "Genereeri"
             },
             "loginRequired": {
                 "title": "Sisselogimine on vajalik",
-                "message": "Uue laulu genereerimiseks esitamiseks pead esmalt sisse logima.",
+                "message": "Uue laulu akordide genereerimiseks logige esmalt sisse.",
                 "action": "Logi sisse"
             },
             "queue": {
@@ -359,7 +359,7 @@
             },
             "workers": {
                 "offline": "Generaator ei ole praegu saadaval",
-                "offlineHint": "Ükski akordide genereerimise arvuti ei ole hetkel võrgus, seega uusi esitusi ei saa töödelda. Palun tule hiljem tagasi!"
+                "offlineHint": "Ükski akordide genereerimise arvuti ei ole hetkel võrgus, seega ei saa uusi esitusi töödelda. Palun tulge hiljem tagasi!"
             },
             "limit": {
                 "remaining": "Täna alles jäänud esitusi: {remaining} / {limit}",
@@ -367,31 +367,31 @@
             },
             "status": {
                 "pending": "Ootab järjekorras...",
-                "position": "Sinu ees järjekorras: {count}",
+                "position": "Teie ees järjekorras: {count}",
                 "running": "Akordide genereerimine käib...",
                 "exists": "See laul on juba saadaval",
-                "rateLimited": "Esituste limiit on täis. Palun proovi hiljem uuesti.",
+                "rateLimited": "Esituste limiit on täis. Palun proovige hiljem uuesti.",
                 "error": "Akordide loomine ebaõnnestus"
             },
             "errors": {
-                "invalidUrl": "Sisesta kehtiv YouTube link",
+                "invalidUrl": "Sisestage kehtiv YouTube'i link",
                 "submitFailed": "Laulu esitamine ebaõnnestus",
                 "loadFailed": "Andmete laadimine ebaõnnestus"
             },
             "rating": {
-                "yours": "Sinu hinnang",
+                "yours": "Teie hinnang",
                 "average": "Keskmine hinnang"
             }
         },
         "akordiSongView": {
-            "title": "Akordid.ee laulud",
+            "title": "Akordi.ee laulud",
             "copy": {
                 "label": "Kopeeri laul",
                 "description": "Kopeeri laulu tekst, et luua oma versioon"
             },
             "hideChords": {
                 "label": "Ära näita akorde",
-                "description": "Peida laulu akordide tablatuur"
+                "description": "Peida laulu akordide tabulatuur"
             },
             "showSheet": {
                 "label": "Näita noote",
@@ -403,16 +403,16 @@
                 "stopDescription": "Peata automaatne kerimine"
             },
             "showGuitarChords": {
-                "label": "Näita kitarr akorde",
-                "description": "Näita või peida laulu akordide tablatuur kitarril"
+                "label": "Näita kitarriakorde",
+                "description": "Näita või peida laulu akordide tabulatuur kitarrile"
             },
             "showUkuleleChords": {
-                "label": "Näita ukulele akorde",
-                "description": "Näita või peida laulu akordide tablatuur ukulelele"
+                "label": "Näita ukuleleakorde",
+                "description": "Näita või peida laulu akordide tabulatuur ukulelele"
             },
             "showBaritoneUkuleleChords": {
-                "label": "Näita bariton ukulele akorde",
-                "description": "Näita või peida laulu bariton ukulele akorde"
+                "label": "Näita baritonukulele akorde",
+                "description": "Näita või peida laulu baritonukulele akordid"
             },
             "transposeUp": {
                 "label": "Transponeeri üles",
@@ -423,27 +423,27 @@
                 "description": "Tõsta laulu alla pooltooni võrra"
             },
             "fontUp": {
-                "label": "Suurenda fonti",
-                "description": "Suurenda fondi suurust laulu tekstis"
+                "label": "Suurenda kirja",
+                "description": "Suurenda laulu teksti kirjasuurust"
             },
             "fontDown": {
-                "label": "Vähenda fonti",
-                "description": "Vähenda fondi suurust laulu tekstis"
+                "label": "Vähenda kirja",
+                "description": "Vähenda laulu teksti kirjasuurust"
             },
-            "transposeDisabled": "Transponeerimine on keelatud, kuna laulu tekstist ei leitud akorde",
+            "transposeDisabled": "Transponeerimine pole saadaval, kuna laulu tekstist ei leitud akorde",
             "transposeLoadError": "Salvestatud transponeeringut ei õnnestunud laadida",
             "transposeSaveError": "Transponeeringut ei õnnestunud salvestada",
             "audioNotSupported": "Teie brauser ei toeta heli",
             "transposeHeader": "Transponeeri ({offset})",
             "transposed": {
                 "badge": "Transponeeritud {offset}",
-                "tooltip": "Laulu kuvatakse originaalhelistikust {offset} pooltooni võrra transponeerituna. Vajuta „Originaal“, et algne helistik taastada.",
+                "tooltip": "Laulu kuvatakse originaalhelistikust {offset} pooltooni võrra transponeerituna. Vajutage „Originaal“, et taastada algne helistik.",
                 "reset": "Originaal",
                 "resetDescription": "Taasta laulu algne helistik"
             },
             "addToList": {
                 "label": "Lisa lauluraamatusse",
-                "description": "Lisa see laul ühte oma lauluraamatusse",
+                "description": "Lisa see laul mõnda oma lauluraamatusse",
                 "success": "Laul edukalt lisatud",
                 "error": "Viga laulu lisamisel",
                 "songCount": "{count} laul | {count} laulu"
@@ -466,7 +466,7 @@
             },
             "removeFromList": {
                 "label": "Eemalda lauluraamatust",
-                "description": "Eemalda see laul ühest oma lauluraamatust",
+                "description": "Eemalda see laul mõnest oma lauluraamatust",
                 "success": "Laul edukalt eemaldatud",
                 "error": "Viga laulu eemaldamisel"
             },
@@ -511,11 +511,11 @@
                 "title": "Lauluraamatu jagamine",
                 "button": "Jaga",
                 "toggle": "Avalik",
-                "toggleHint": "Kui sees, saavad kõik lingiga seda lauluraamatut vaadata",
+                "toggleHint": "Kui see on sisse lülitatud, saavad seda lauluraamatut vaadata kõik, kellel on link",
                 "linkLabel": "Link",
                 "copy": "Kopeeri link",
                 "copied": "Link kopeeritud",
-                "notPublicHint": "Lülita avalik vaade sisse, et saada link",
+                "notPublicHint": "Lülitage avalik vaade sisse, et saada link",
                 "error": "Avalikkuse oleku muutmine ebaõnnestus"
             }
         },
@@ -535,7 +535,7 @@
         },
         "tagView": {
             "title": "Silt #{title}",
-            "metaDescription": "Laulud akordide ja tabulatuuridega {songTitles}",
+            "metaDescription": "Laulud akordide ja tabulatuuridega: {songTitles}",
             "list": {
                 "error": "Laulude laadimisel tekkis viga. Palun proovige hiljem uuesti."
             },
@@ -547,7 +547,7 @@
                 "popular": "Populaarne",
                 "popularTooltip": "Üks selle nädala enimvaadatud lugudest",
                 "playAlong": "Mängi kaasa",
-                "playAlongTooltip": "Akordid on salvestisega sünkroonis – mängi video järgi kaasa"
+                "playAlongTooltip": "Akordid on salvestisega sünkroonis – mängige video järgi kaasa"
             }
         },
         "login": {
@@ -555,7 +555,7 @@
             "buttons": {
                 "signIn": "Logi sisse",
                 "register": "Registreeri",
-                "forgotPassword": "Unustasid parooli?"
+                "forgotPassword": "Unustasite parooli?"
             },
             "options": {
                 "google": {
@@ -649,7 +649,7 @@
                 "4000034": "See parool on leitud lekkinud paroolide registrist. Palun valige muu parool.",
                 "1040009": "Palun valige parool edasiseks autentimiseks.",
                 "1050001": "Muudatused edukalt salvestatud!",
-                "1060001": "Olete oma kontot edukalt uuendanud. Palun muutke parool või seadistage alternatiivne sisselogimisviis (nt sotsiaalne sisselogimine) 60 minuti jooksul.",
+                "1060001": "Olete oma konto edukalt taastanud. Palun muutke 60 minuti jooksul parool või seadistage mõni muu sisselogimisviis (nt sotsiaalmeedia kontoga).",
                 "1080003": "Kinnituskoodiga e-kiri on saadetud. Kui te seda ei saanud, kontrollige, kas e-post on õigesti sisestatud.",
                 "4070006": "Kinnituskood on vale või juba kasutatud. Palun proovige uuesti."
             },
@@ -724,7 +724,7 @@
         },
         "artistView": {
             "pageTitle": "{artist} laulud",
-            "metaDescription": "Laulud akordide ja tabulatuuridega {songTitles}",
+            "metaDescription": "Laulud akordide ja tabulatuuridega: {songTitles}",
             "popularHeading": "Populaarseimad laulud",
             "allHeading": "Kõik laulud",
             "photoCredit": "Foto: {author}",
@@ -797,7 +797,7 @@
         "composer": "Muusika autor",
         "poet": "Sõnade autor",
         "tags": "Sildid",
-        "youtubeLink": "Youtube video",
+        "youtubeLink": "YouTube'i video",
         "createdAt": "Loodud",
         "updatedAt": "Viimati muudetud",
         "reference": "Viide",
@@ -813,7 +813,7 @@
         }
     },
     "artist": {
-        "title": "Pealkiri"
+        "title": "Nimi"
     },
     "artists": {
         "save": {
@@ -848,7 +848,7 @@
         "transparencyDescription": "Läbipaistvus on visuaalne efekt, mis võimaldab näha osa taustast aktiivsete akende või paneelide all. See seade võimaldab läbipaistvust vähendada või keelata, et taust oleks ühtlane, parandades sisu ja tausta kontrasti ning muutes sisu kergemini tajutavaks. Sobib nägemispuudega, keskendumisraskustega või värvitaju probleemidega kasutajatele.",
         "animationsDescription": "Animatsioonid on visuaalsed liikumisefektid, mis ilmuvad üleminekutel, klõpsamisel ja muudes interaktsioonides, näiteks akende avamisel või menüüelementide vahetamisel. See seade võimaldab animatsioone vähendada või keelata, et liides oleks rahulikum ja vähem häiriv. Oluline vestibulaarhäirete või liikumistundlikkusega kasutajatele.",
         "fontsDescription": "Süsteemi fondid on seadme või operatsioonisüsteemi vaikimisi fondid. Nende kasutamine parandab teksti loetavust ja äratuntavust, tagades ühtlase ja tuttava teksti välimuse.",
-        "touchModeDescription": "Kui puuterežiim on lubatud, optimeeritakse rakendus puuteekraanidel sõrmega kasutamiseks. Vajutatavad elemendid (nupud, menüüd jne) suurendatakse kasutatavuse parandamiseks.",
+        "touchModeDescription": "Kui puuterežiim on lubatud, optimeeritakse rakendus puuteekraanidel sõrmega kasutamiseks. Vajutatavaid elemente (nuppe, menüüsid jne) suurendatakse, et parandada kasutatavust.",
         "themeAuto": "Automaatne",
         "themeLight": "Hele",
         "themeDark": "Tume",
