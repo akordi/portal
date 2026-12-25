@@ -141,7 +141,16 @@ export function lxGlobalTexts(t) {
     LxInfoBox: { overflowMenu: t('lx.list.overflowMenu') },
     // Global texts win over LxLoaderView's `label` prop, which the app doesn't use.
     LxLoaderView: loadingTexts,
-    LxList: loadingTexts,
+    // LxList hands its merged texts to its toolbar, where they win over the
+    // LxToolbar texts above, so whatever is missing here shows up in Latvian.
+    LxList: {
+      ...loadingTexts,
+      overflowMenu: t('lx.list.overflowMenu'),
+      skipLinkLabel: t('lx.list.skipLinkLabel'),
+      skipLinkTitle: t('lx.list.skipLinkTitle'),
+    },
+    LxListItem: { overflowMenu: t('lx.list.overflowMenu') },
+    LxEmptyState: { overflowMenu: t('lx.list.overflowMenu') },
     LxErrorPage: {
       defaultError401: errorPageTexts(401),
       defaultError403: errorPageTexts(403),

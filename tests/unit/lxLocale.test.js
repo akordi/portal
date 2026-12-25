@@ -107,6 +107,19 @@ describe('lxGlobalTexts', () => {
     );
   });
 
+  it.each(['lt', 'ee', 'es'])('%s lists show no built-in Latvian menu or skip texts', (locale) => {
+    const { LxList, LxListItem, LxEmptyState } = textsFor(locale).texts;
+    const { list } = messages[locale].lx;
+    expect(LxList).toMatchObject({
+      overflowMenu: list.overflowMenu,
+      skipLinkLabel: list.skipLinkLabel,
+      skipLinkTitle: list.skipLinkTitle,
+    });
+    expect(LxListItem.overflowMenu).toBe(list.overflowMenu);
+    expect(LxEmptyState.overflowMenu).toBe(list.overflowMenu);
+    expect(list.overflowMenu).not.toBe(lv.lx.list.overflowMenu);
+  });
+
   it('leaves the {0} placeholder for lx-ui to fill', () => {
     expect(textsFor('lv').texts.LxAutoComplete.searchFor).toBe('Meklēt "{0}"');
     expect(textsFor('ee').texts.LxAutoComplete.searchFor).toBe('Otsi "{0}"');
