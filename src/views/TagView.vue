@@ -316,8 +316,8 @@ watch(
   display: grid;
   place-items: center;
   font-size: 3rem;
-  color: var(--color-label, inherit);
-  background: var(--color-layout-background, transparent);
+  color: var(--color-brand);
+  background: color-mix(in srgb, var(--color-brand) 10%, var(--color-region));
 }
 .tag-top-body {
   display: flex;

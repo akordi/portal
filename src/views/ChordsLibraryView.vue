@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref, shallowRef, watchEffect } from 'vue';
-import { LxContentSwitcher, LxRow, LxLoaderView } from '@akordi/lx-ui';
+import { LxRow, LxLoaderView, LxValuePicker } from '@akordi/lx-ui';
 import ChordSvg from '@/components/ChordSvg.vue';
 import useAccountPreferencesStore from '@/stores/useAccountPreferencesStore';
 import useAuthStore from '@/stores/useAuthStore';
@@ -135,9 +135,6 @@ async function selectInstrument(instrument) {
   flex-direction: column;
   gap: var(--space-1500);
 }
-.key-switcher {
-  overflow-x: auto;
-}
 .chord-grid {
   display: flex;
   flex-wrap: wrap;
@@ -154,7 +151,8 @@ async function selectInstrument(instrument) {
   <LxLoaderView :loading="loading" kind="pane">
     <div class="chords-library">
       <LxRow :label="$t('pages.chordsLibrary.instrument')">
-        <LxContentSwitcher
+        <LxValuePicker
+          variant="tags"
           :items="instrumentOptions"
           :model-value="settingsStore.instrument"
           id="instrument-switcher"
@@ -163,14 +161,13 @@ async function selectInstrument(instrument) {
       </LxRow>
 
       <LxRow :label="$t('pages.chordsLibrary.key')">
-        <div class="key-switcher">
-          <LxContentSwitcher
-            :items="keysSwitcherItems"
-            :model-value="selectedKey"
-            @update:model-value="selectKey"
-            id="key-switcher"
-          />
-        </div>
+        <LxValuePicker
+          variant="tags"
+          :items="keysSwitcherItems"
+          :model-value="selectedKey"
+          @update:model-value="selectKey"
+          id="key-switcher"
+        />
       </LxRow>
 
       <div class="chord-grid" v-if="filteredChords.length">

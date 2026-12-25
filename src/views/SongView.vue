@@ -792,8 +792,16 @@ onUnmounted(() => {
   padding-right: 0.5rem;
 }
 
-#chords {
-  margin-bottom: 1em;
+@media (min-width: 64rem) {
+  #song-view-form-default {
+    grid-template-columns: var(--form-column-size) minmax(0, 1fr);
+  }
+  #song-view-form-default > * {
+    grid-column: 1;
+  }
+  #song-view-form-default > #song-view-form-chords {
+    grid-column: 1 / -1;
+  }
 }
 
 .create-songbook-actions {

@@ -408,7 +408,7 @@ onBeforeUnmount(() => {
             kind="ghost"
             @click="transpose = 0"
           />
-          <span v-if="capoHint" class="lx-secondary chord-player-capo-hint">{{ capoHint }}</span>
+          <span v-if="capoHint" class="lx-data chord-player-capo-hint">{{ capoHint }}</span>
         </div>
       </div>
     </div>
@@ -471,6 +471,10 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 0.5rem;
   min-width: 0;
+}
+.chord-player-control .lx-label {
+  margin-bottom: 0;
+  color: var(--color-data);
 }
 .chord-player-transpose-value {
   min-width: 2ch;

@@ -128,6 +128,8 @@ onMounted(() => {
 }
 .featured-tag-heading a {
   color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
   text-decoration: none;
 }
 .featured-tag-heading a:hover,

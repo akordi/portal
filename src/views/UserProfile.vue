@@ -3,7 +3,7 @@ import useAccountPreferencesStore from '@/stores/useAccountPreferencesStore';
 import useAuthStore from '@/stores/useAuthStore';
 import useNotifyStore from '@/stores/useNotifyStore';
 import useViewStore from '@/stores/useViewStore';
-import { LxContentSwitcher, LxForm, LxLoaderView, LxRow } from '@akordi/lx-ui';
+import { LxForm, LxLoaderView, LxRow, LxValuePicker } from '@akordi/lx-ui';
 import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
@@ -104,7 +104,8 @@ onMounted(() => {
       <div class="lx-divider"></div>
 
       <LxRow :label="$t('pages.userProfile.preferences.instrument')">
-        <LxContentSwitcher
+        <LxValuePicker
+          variant="tags"
           :items="instrumentOptions"
           :model-value="preferencesStore.preferences.instrument"
           id="profile-instrument-switcher"
