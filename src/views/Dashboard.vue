@@ -1,6 +1,7 @@
 <script setup>
-import { LxTile } from '@akordi/lx-ui';
-import { onMounted } from 'vue';
+import { LxButton, LxTextInput, LxTile } from '@akordi/lx-ui';
+import { onMounted, ref } from 'vue';
+import { useRouter } from 'vue-router';
 
 import useAuthStore from '@/stores/useAuthStore';
 import useDashboardStore from '@/stores/useDashboardStore';
@@ -11,6 +12,12 @@ import { useI18n } from 'vue-i18n';
 const authStore = useAuthStore();
 const dashboardStore = useDashboardStore();
 const $t = useI18n().t;
+const router = useRouter();
+const searchString = ref('');
+
+function openSearch() {
+  router.push({ name: 'songSearch', query: { q: searchString.value.trim() || undefined } });
+}
 
 function featuredHeading(tag) {
   return tag.pageTitle || tag.title.charAt(0).toUpperCase() + tag.title.slice(1);
@@ -27,6 +34,21 @@ onMounted(() => {
 
 <template>
   <div class="dashboard-page">
+    <div class="home-search" role="search">
+      <LxTextInput
+        id="homeSearch"
+        v-model="searchString"
+        :placeholder="$t('lx.shell.globalSearch.placeholder')"
+        @keydown.enter="openSearch"
+      />
+      <LxButton
+        kind="primary"
+        variant="icon-only"
+        icon="search"
+        :label="$t('lx.shell.globalSearch.open')"
+        @click="openSearch"
+      />
+    </div>
     <div v-if="dashboardStore.featuredTags.length" class="featured-tags">
       <section
         v-for="tag in dashboardStore.featuredTags"
@@ -95,6 +117,13 @@ onMounted(() => {
         :description="$t('pages.songNew.description')"
         :to="{ name: 'songNew' }"
       />
+      <LxTile
+        v-if="!authStore.isAuthorized"
+        icon="list-bulleted"
+        :label="$t('pages.chordsLibrary.title')"
+        :description="$t('pages.chordsLibrary.description')"
+        :to="{ name: 'chordsLibrary' }"
+      />
     </div>
     <p class="lx-description">
       {{ $t('pages.dashboard.disclaimer') }}
@@ -107,6 +136,18 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   gap: var(--space-2000);
+}
+.home-search {
+  display: flex;
+  gap: var(--space-0500);
+  max-width: 45rem;
+}
+.home-search > :first-child {
+  flex: 1;
+}
+.home-search :deep(.lx-button) {
+  height: 2.5rem;
+  min-height: 0;
 }
 .featured-tags {
   display: grid;
