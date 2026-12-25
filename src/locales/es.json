@@ -378,12 +378,6 @@
                 "submitFailed": "No se pudo enviar la canción",
                 "loadFailed": "No se pudieron cargar los datos"
             },
-            "delete": {
-                "title": "Eliminar acordes generados",
-                "message": "¿Seguro que quieres eliminar \"{name}\"? También se eliminarán las valoraciones y esta acción no se puede deshacer.",
-                "success": "Acordes generados eliminados",
-                "error": "No se pudieron eliminar los acordes generados"
-            },
             "rating": {
                 "yours": "Tu valoración",
                 "average": "Valoración media"

@@ -378,12 +378,6 @@
                 "submitFailed": "Neizdevās iesniegt dziesmu",
                 "loadFailed": "Neizdevās ielādēt datus"
             },
-            "delete": {
-                "title": "Dzēst ģenerētos akordus",
-                "message": "Vai tiešām vēlies dzēst \"{name}\"? Dzēsti tiks arī vērtējumi, un šo darbību nevar atsaukt.",
-                "success": "Ģenerētie akordi izdzēsti",
-                "error": "Neizdevās izdzēst ģenerētos akordus"
-            },
             "rating": {
                 "yours": "Tavs vērtējums",
                 "average": "Vidējais vērtējums"

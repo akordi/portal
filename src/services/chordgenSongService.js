@@ -30,14 +30,6 @@ export default {
     return http(serviceUrl).get('/me/chordgen-songs/limit');
   },
 
-  getMyPermissions(id) {
-    return http(serviceUrl).get(`/me/chordgen-songs/${id}/permissions`);
-  },
-
-  delete(id) {
-    return http(serviceUrl).delete(`/me/chordgen-songs/${id}`);
-  },
-
   getMyRating(id) {
     return http(serviceUrl).get(`/me/chordgen-songs/${id}/rating`);
   },
