@@ -378,12 +378,6 @@
                 "submitFailed": "Laulu esitamine ebaõnnestus",
                 "loadFailed": "Andmete laadimine ebaõnnestus"
             },
-            "delete": {
-                "title": "Kustuta genereeritud akordid",
-                "message": "Kas soovid kindlasti kustutada \"{name}\"? Kustutatakse ka hinnangud ja seda toimingut ei saa tagasi võtta.",
-                "success": "Genereeritud akordid on kustutatud",
-                "error": "Genereeritud akordide kustutamine ebaõnnestus"
-            },
             "rating": {
                 "yours": "Sinu hinnang",
                 "average": "Keskmine hinnang"
