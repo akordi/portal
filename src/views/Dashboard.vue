@@ -149,11 +149,6 @@ onMounted(() => {
   height: 2.5rem;
   min-height: 0;
 }
-@media (min-width: 1201px) {
-  .lx-dashboard {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
 .featured-tags {
   display: grid;
   gap: var(--space-1000);
