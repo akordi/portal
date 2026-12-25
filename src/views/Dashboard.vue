@@ -13,7 +13,7 @@ const authStore = useAuthStore();
 const dashboardStore = useDashboardStore();
 const $t = useI18n().t;
 const router = useRouter();
-const searchString = ref('');
+const searchString = ref(globalThis.document?.getElementById('homeSearch')?.value ?? '');
 
 function openSearch() {
   router.push({ name: 'songSearch', query: { q: searchString.value.trim() || undefined } });
