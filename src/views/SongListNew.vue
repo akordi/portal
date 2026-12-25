@@ -1,11 +1,12 @@
 <script setup>
 import akordiService from '@/services/akordiService';
-import { LxList, LxValuePicker } from '@akordi/lx-ui';
-import { onMounted, ref, watch } from 'vue';
+import { LxList } from '@akordi/lx-ui';
+import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import { useRouter } from 'vue-router';
 
+import SongSectionPicker from '@/components/SongSectionPicker.vue';
 import useNotifyStore from '@/stores/useNotifyStore';
 import useViewStore from '@/stores/useViewStore';
 import { listTexts } from '@/utils/texts';
@@ -64,32 +65,9 @@ function actionClicked(action, id) {
     router.push({ name: 'songListNewSongView', params: { url: item.url } });
   }
 }
-const currentSection = ref('songListNew');
-watch(currentSection, (newVal) => {
-  if (newVal === 'songSearch') {
-    router.push({ name: 'songSearch' });
-    return;
-  }
-  if (newVal === 'songListNew') {
-    router.push({ name: 'songListNew' });
-    return;
-  }
-  if (newVal === 'songListTop') {
-    router.push({ name: 'songListTop' });
-  }
-});
 </script>
 <template>
-  <LxValuePicker
-    variant="tags"
-    v-model="currentSection"
-    :items="[
-      { id: 'songSearch', name: $t('pages.songSearch.title') },
-      { id: 'songListNew', name: $t('pages.songListNew.title') },
-      { id: 'songListTop', name: $t('pages.songListTop.title') },
-    ]"
-  />
-  <div class="lx-divider"></div>
+  <SongSectionPicker current="songListNew" />
   <LxList
     icon="next"
     id="id"

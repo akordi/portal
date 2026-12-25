@@ -1,6 +1,6 @@
 <script setup>
 import akordiService from '@/services/akordiService';
-import { LxList, LxLoader, LxValuePicker } from '@akordi/lx-ui';
+import { LxList, LxLoader } from '@akordi/lx-ui';
 import { onMounted, onUnmounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { listTexts } from '@/utils/texts';
@@ -9,6 +9,7 @@ import SearchHighlight from '@/components/SearchHighlight.vue';
 
 import { useRoute, useRouter } from 'vue-router';
 
+import SongSectionPicker from '@/components/SongSectionPicker.vue';
 import useNotifyStore from '@/stores/useNotifyStore';
 import useViewStore from '@/stores/useViewStore';
 import axios from 'axios';
@@ -129,20 +130,6 @@ function hasMore() {
 function loadMore() {
   search(searchString.value, true);
 }
-const currentSection = ref('songSearch');
-watch(currentSection, (newVal) => {
-  if (newVal === 'songSearch') {
-    router.push({ name: 'songSearch' });
-    return;
-  }
-  if (newVal === 'songListNew') {
-    router.push({ name: 'songListNew' });
-    return;
-  }
-  if (newVal === 'songListTop') {
-    router.push({ name: 'songListTop' });
-  }
-});
 // "All results" in the header search changes ?q= while this view is open.
 watch(
   () => route.query.q,
@@ -191,16 +178,7 @@ em {
 }
 </style>
 <template>
-  <LxValuePicker
-    variant="tags"
-    v-model="currentSection"
-    :items="[
-      { id: 'songSearch', name: $t('pages.songSearch.title') },
-      { id: 'songListNew', name: $t('pages.songListNew.title') },
-      { id: 'songListTop', name: $t('pages.songListTop.title') },
-    ]"
-  />
-  <div class="lx-divider"></div>
+  <SongSectionPicker current="songSearch" />
   <div class="lx-loader-wrapper">
     <LxLoader :loading="loading" variant="bar" />
   </div>
