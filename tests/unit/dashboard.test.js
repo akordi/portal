@@ -46,6 +46,14 @@ describe('Dashboard', () => {
     expect(push).toHaveBeenCalledExactlyOnceWith({ name: 'songSearch', query: { q: undefined } });
   });
 
+  it('keeps what was typed before the page became interactive', () => {
+    document.body.innerHTML = '<input id="homeSearch" value="vēj" />';
+    const wrapper = mount(Dashboard);
+    document.body.innerHTML = '';
+    wrapper.findComponent({ name: 'LxButton' }).vm.$emit('click');
+    expect(push).toHaveBeenCalledExactlyOnceWith({ name: 'songSearch', query: { q: 'vēj' } });
+  });
+
   it('shows six tiles whether or not the visitor is signed in', () => {
     expect(tiles(mount(Dashboard))).toHaveLength(6);
     expect(tiles(mount(Dashboard))).toContain('chordsLibrary');
