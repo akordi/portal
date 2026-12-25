@@ -273,7 +273,7 @@ watch(
   margin-top: 0.75rem;
 }
 .tag-section {
-  margin-top: 1.5rem;
+  margin-top: var(--space-2500);
 }
 .tag-section h2 {
   margin-bottom: 0.5rem;

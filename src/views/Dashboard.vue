@@ -26,35 +26,37 @@ onMounted(() => {
 </script>
 
 <template>
-  <div>
-    <section
-      v-for="tag in dashboardStore.featuredTags"
-      :key="tag.id"
-      class="featured-tag"
-      :aria-labelledby="`featured-tag-${tag.id}`"
-    >
-      <h2 :id="`featured-tag-${tag.id}`" class="featured-tag-heading">
-        <router-link :to="{ name: 'tagView', params: { url: tagUrlParam(tag) } }">
-          {{ featuredHeading(tag) }}
-        </router-link>
-      </h2>
-      <span v-if="tag.featuredText">{{ tag.featuredText }}</span>
-      <p v-if="tag.topSongs?.length" class="featured-tag-songs">
-        <span class="lx-secondary">{{ $t('pages.dashboard.featuredSongs') }}</span>
-        <template v-for="(song, i) in tag.topSongs" :key="song.id">
-          <router-link :to="songLink(song)">{{ song.title }}</router-link><template
-            v-if="i < tag.topSongs.length - 1"
-            >,
-          </template>
-        </template>
-      </p>
-      <router-link
-        class="featured-tag-link"
-        :to="{ name: 'tagView', params: { url: tagUrlParam(tag) } }"
+  <div class="dashboard-page">
+    <div v-if="dashboardStore.featuredTags.length" class="featured-tags">
+      <section
+        v-for="tag in dashboardStore.featuredTags"
+        :key="tag.id"
+        class="featured-tag"
+        :aria-labelledby="`featured-tag-${tag.id}`"
       >
-        {{ $t('pages.dashboard.featuredLink') }} <span aria-hidden="true">→</span>
-      </router-link>
-    </section>
+        <h2 :id="`featured-tag-${tag.id}`" class="featured-tag-heading">
+          <router-link :to="{ name: 'tagView', params: { url: tagUrlParam(tag) } }">
+            {{ featuredHeading(tag) }}
+          </router-link>
+        </h2>
+        <span v-if="tag.featuredText">{{ tag.featuredText }}</span>
+        <p v-if="tag.topSongs?.length" class="featured-tag-songs">
+          <span class="lx-secondary">{{ $t('pages.dashboard.featuredSongs') }}</span>
+          <template v-for="(song, i) in tag.topSongs" :key="song.id">
+            <router-link :to="songLink(song)">{{ song.title }}</router-link><template
+              v-if="i < tag.topSongs.length - 1"
+              >,
+            </template>
+          </template>
+        </p>
+        <router-link
+          class="featured-tag-link"
+          :to="{ name: 'tagView', params: { url: tagUrlParam(tag) } }"
+        >
+          {{ $t('pages.dashboard.featuredLink') }} <span aria-hidden="true">→</span>
+        </router-link>
+      </section>
+    </div>
     <div class="lx-dashboard">
       <LxTile
         icon="time"
@@ -94,7 +96,6 @@ onMounted(() => {
         :to="{ name: 'songNew' }"
       />
     </div>
-    <div class="lx-divider"></div>
     <p class="lx-description">
       {{ $t('pages.dashboard.disclaimer') }}
     </p>
@@ -102,13 +103,21 @@ onMounted(() => {
 </template>
 
 <style scoped>
+.dashboard-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2000);
+}
+.featured-tags {
+  display: grid;
+  gap: var(--space-1000);
+}
 .featured-tag {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.375rem;
-  margin-bottom: 1rem;
-  padding: 1rem 1.25rem;
+  gap: var(--space-0500);
+  padding: var(--space-1500);
   border-left: 4px solid var(--color-brand, currentColor);
   background: var(--color-region, transparent);
 }

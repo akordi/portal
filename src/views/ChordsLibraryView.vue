@@ -130,25 +130,29 @@ async function selectInstrument(instrument) {
 </script>
 
 <style scoped>
+.chords-library {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1500);
+}
+.key-switcher {
+  overflow-x: auto;
+}
 .chord-grid {
   display: flex;
   flex-wrap: wrap;
-  gap: 1rem;
+  gap: var(--space-1500) var(--space-1000);
 }
 .chord-item {
   display: flex;
   flex-direction: column;
   align-items: center;
 }
-.chord-name {
-  margin-top: 0.5rem;
-  font-weight: bold;
-}
 </style>
 
 <template>
   <LxLoaderView :loading="loading" kind="pane">
-    <div class="lx-layout-column">
+    <div class="chords-library">
       <LxRow :label="$t('pages.chordsLibrary.instrument')">
         <LxContentSwitcher
           :items="instrumentOptions"
@@ -159,7 +163,7 @@ async function selectInstrument(instrument) {
       </LxRow>
 
       <LxRow :label="$t('pages.chordsLibrary.key')">
-        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem">
+        <div class="key-switcher">
           <LxContentSwitcher
             :items="keysSwitcherItems"
             :model-value="selectedKey"

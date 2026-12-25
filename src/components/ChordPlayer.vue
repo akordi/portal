@@ -501,6 +501,7 @@ onBeforeUnmount(() => {
   .chord-player.has-diagrams {
     flex-direction: row;
     align-items: flex-start;
+    gap: var(--space-2000);
   }
   .chord-player.has-diagrams .chord-player-diagrams {
     flex: 0 0 18rem;
@@ -564,7 +565,7 @@ onBeforeUnmount(() => {
   left: 0;
   display: flex;
   align-items: center;
-  padding: 0 0.35rem;
+  padding: 0 var(--space-0500);
 }
 .chord-block:not(.is-long) .chord-block-label {
   left: 50%;

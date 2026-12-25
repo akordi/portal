@@ -96,7 +96,7 @@ onMounted(async () => {
       <div
         v-if="ratingsCount > 0"
         class="lx-secondary"
-        style="display: flex; align-items: center; gap: 0.35rem"
+        style="display: flex; align-items: center; gap: var(--space-0500)"
       >
         <LxRating :model-value="averageRating" read-only kind="5stars" :focusable="false" />
         <span>{{ `${averageRating.toFixed(1)} (${ratingsCount})` }}</span>

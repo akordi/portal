@@ -797,11 +797,11 @@ onUnmounted(() => {
 }
 
 .create-songbook-actions {
-  margin-top: 1.25rem;
+  margin-top: var(--space-1500);
 }
 
 .song-related {
-  margin-top: 1.5rem;
+  margin-top: var(--space-2500);
 }
 
 .song-related h2 {

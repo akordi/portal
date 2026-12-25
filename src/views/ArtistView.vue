@@ -248,7 +248,7 @@ watch(
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-brand) 25%, transparent);
 }
 .artist-photo figcaption {
-  margin-top: 0.375rem;
+  margin-top: var(--space-0500);
   font-size: 0.75rem;
   line-height: 1.3;
   color: var(--color-label);
@@ -296,7 +296,7 @@ watch(
   }
 }
 .artist-section {
-  margin-top: 1.75rem;
+  margin-top: var(--space-2500);
 }
 .artist-section h2 {
   margin-bottom: 0.5rem;
