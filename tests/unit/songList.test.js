@@ -1,6 +1,8 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+vi.hoisted(() => vi.resetModules());
+
 const { getSongs, push, pushError } = vi.hoisted(() => ({
   getSongs: vi.fn(),
   push: vi.fn(),

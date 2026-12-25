@@ -1,6 +1,8 @@
 import { mount } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
 
+vi.hoisted(() => vi.resetModules());
+
 const { push } = vi.hoisted(() => ({ push: vi.fn() }));
 
 vi.mock('@akordi/lx-ui', () => ({
