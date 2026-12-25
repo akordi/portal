@@ -378,6 +378,12 @@
                 "submitFailed": "Nepavyko pateikti dainos",
                 "loadFailed": "Nepavyko įkelti duomenų"
             },
+            "delete": {
+                "title": "Ištrinti sugeneruotus akordus",
+                "message": "Ar tikrai nori ištrinti \"{name}\"? Bus ištrinti ir įvertinimai, o šio veiksmo atšaukti negalima.",
+                "success": "Sugeneruoti akordai ištrinti",
+                "error": "Nepavyko ištrinti sugeneruotų akordų"
+            },
             "rating": {
                 "yours": "Tavo įvertinimas",
                 "average": "Vidutinis įvertinimas"
