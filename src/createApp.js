@@ -15,6 +15,7 @@ import configBool from '@/utils/configBool';
 import gtagPageTracker from '@/utils/gtagPageTracker';
 import { countryCode } from '@/utils/htmlLang';
 import lxLocaleOptions, { lxGlobalTexts } from '@/utils/lxLocale';
+import pluralRules from '@/utils/pluralRules';
 
 /** Router base path for a publicUrl that may be absolute ('https://host/x/') or a bare path. */
 export function routerBaseFor(config) {
@@ -52,6 +53,7 @@ export default function createAppInstance(config, { ssr = false, hydrate = false
     legacy: false,
     locale: country,
     messages: { lv, lt, ee, es },
+    pluralRules,
   });
   app.use(i18n);
 

@@ -103,7 +103,7 @@ describe('lxGlobalTexts', () => {
       'Nėra interneto ryšio. Patikrinkite ryšį ir bandykite dar kartą.'
     );
     expect(textsFor('es').texts.LxDynamicImport.loadFailed).toBe(
-      'No se pudo cargar el contenido de la página. Inténtelo de nuevo.'
+      'No se pudo cargar el contenido de la página. Inténtalo de nuevo.'
     );
   });
 

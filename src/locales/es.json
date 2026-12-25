@@ -4,9 +4,9 @@
         "prefix": "Acordes, tablaturas y letras de canciones españolas - ",
         "fullName": "Akordi.es",
         "fullNameFormatted": "Akordi.es",
-        "subheader": "Almacén de letras de canciones, acordes y tablaturas",
+        "subheader": "Letras de canciones, acordes y tablaturas",
         "shortName": "Akordi",
-        "description": "Busca acordes y letras de canciones españolas y encuentra miles de canciones populares en la base de datos."
+        "description": "Busca acordes y letras de canciones españolas y encuentra miles de temas populares en nuestra base de datos."
     },
     "lx": {
         "shell": {
@@ -24,16 +24,16 @@
             "contextPersonsInfoLabel": "Paciente",
             "contextPersonsInfoTitle": "Persona de contexto",
             "contextPersonsOwnData": "Ver mis datos",
-            "alternativeProfilesLabel": "Elija un perfil alternativo",
+            "alternativeProfilesLabel": "Elige un perfil alternativo",
             "contextPersonsButtonLabel": "Personas de contexto",
             "alternativeProfilesButtonLabel": "Perfiles alternativos",
-            "idleModalLabel": "La sesión está por terminar",
+            "idleModalLabel": "La sesión está a punto de caducar",
             "idleModalPrimaryLabel": "Continuar trabajando",
             "idleModalSecondaryLabel": "Terminar trabajo",
             "descriptionMinutes": "Quedan {0} minutos para que termine la sesión",
             "descriptionMinutesSmall": "y {0} segundos",
             "idleDescription": "Quedan {0} segundos para que termine la sesión",
-            "themeTitle": "Selección de diseño",
+            "themeTitle": "Selección de tema",
             "themeAuto": "Modo automático",
             "themeLight": "Modo claro",
             "themeDark": "Modo oscuro",
@@ -89,16 +89,16 @@
             },
             "userProfile": "Ver perfil",
             "notifications": {
-                "logoutSuccess": "Su sesión ha finalizado con éxito",
-                "agreement": "Debe aceptar los términos de uso",
+                "logoutSuccess": "Tu sesión se ha cerrado correctamente",
+                "agreement": "Debes aceptar los términos de uso",
                 "unknownState": "Ocurrió un error al procesar el estado del usuario",
-                "err401": "Inicie sesión para acceder a la funcionalidad",
-                "sessionContinued": "Sesión extendida con éxito",
-                "sessionContinuedFailed": "No se pudo extender la sesión",
-                "sessionEndingSoon": "Su sesión terminará pronto"
+                "err401": "Inicia sesión para acceder a esta función",
+                "sessionContinued": "La sesión se ha prolongado correctamente",
+                "sessionContinuedFailed": "No se pudo prolongar la sesión",
+                "sessionEndingSoon": "Tu sesión terminará pronto"
             },
             "sessionExpiring": {
-                "label": "La sesión está por terminar",
+                "label": "La sesión está a punto de caducar",
                 "description": "Queda {count} segundo para que termine la sesión | Quedan {count} segundos para que termine la sesión",
                 "descriptionMinutes": "Queda {count} minuto para que termine la sesión | Quedan {count} minutos para que termine la sesión",
                 "descriptionMinutesSmall": "y {count} segundo | y {count} segundos",
@@ -106,7 +106,7 @@
                 "secondaryLabel": "Terminar trabajo"
             },
             "loginButtonLabel": "Entrar",
-            "loginButtonTitle": "Iniciar sesión en el sistema",
+            "loginButtonTitle": "Iniciar sesión",
             "globalSearch": {
                 "open": "Buscar",
                 "close": "Cerrar búsqueda",
@@ -121,7 +121,7 @@
         },
         "list": {
             "clear": "Limpiar",
-            "placeholder": "Ingrese parte del nombre o descripción para buscar registros",
+            "placeholder": "Introduce parte del nombre o de la descripción para buscar registros",
             "notFoundSearch": "No encontrado:",
             "noItems": "No hay registros",
             "noItemsDescription": " ",
@@ -176,8 +176,8 @@
             "iconLabel": "Icono"
         },
         "dynamicImport": {
-            "offline": "No hay conexión a Internet. Compruebe la conexión e inténtelo de nuevo.",
-            "loadFailed": "No se pudo cargar el contenido de la página. Inténtelo de nuevo."
+            "offline": "No hay conexión a Internet. Comprueba la conexión e inténtalo de nuevo.",
+            "loadFailed": "No se pudo cargar el contenido de la página. Inténtalo de nuevo."
         },
         "forms": {
             "required": "(obligatorio)",
@@ -193,13 +193,13 @@
             "hidePassword": "Ocultar contraseña"
         },
         "valuePicker": {
-            "searchPlaceholder": "Ingrese parte del nombre para buscar valores",
+            "searchPlaceholder": "Introduce parte del nombre para buscar valores",
             "noItems": "No hay valores disponibles"
         },
         "autoComplete": {
             "clear": "Borrar selección",
             "empty": "No se encontraron resultados que contengan el texto",
-            "additionalText": "Intente buscar con otra palabra o frase",
+            "additionalText": "Prueba a buscar con otra palabra o frase",
             "searchFor": "Buscar \"{query}\""
         },
         "toggle": {
@@ -217,19 +217,19 @@
         "errorPage": {
             "error401": {
                 "title": "Página disponible solo para usuarios autenticados",
-                "description": "Acceso denegado. Para acceder a esta página, inicie sesión."
+                "description": "Acceso denegado. Para acceder a esta página, inicia sesión."
             },
             "error403": {
-                "title": "No tiene permisos para acceder a esta página",
+                "title": "No tienes permisos para acceder a esta página",
                 "description": "Acceso denegado. Para acceder a esta página se necesitan permisos adicionales."
             },
             "error404": {
                 "title": "Página no encontrada",
-                "description": "No se encontró la página que busca. Compruebe la información introducida e inténtelo de nuevo."
+                "description": "No se encontró la página que buscas. Comprueba la información introducida e inténtalo de nuevo."
             },
             "error500": {
                 "title": "Se produjo un error inesperado del servidor",
-                "description": "Espere un momento e inténtelo de nuevo."
+                "description": "Espera un momento e inténtalo de nuevo."
             }
         },
         "dateTimePicker": {
@@ -282,21 +282,21 @@
             "title": "Buscador de canciones",
             "description": "Usa el buscador y encuentra algo para tocar entre las canciones de akordi.es",
             "search": {
-                "error": "Error al buscar canciones. Por favor, inténtelo de nuevo más tarde."
+                "error": "Error al buscar canciones. Por favor, inténtalo de nuevo más tarde."
             }
         },
         "songListNew": {
             "title": "Canciones más recientes",
             "description": "Canciones añadidas recientemente",
             "list": {
-                "error": "Error al cargar las canciones. Por favor, inténtelo de nuevo más tarde."
+                "error": "Error al cargar las canciones. Por favor, inténtalo de nuevo más tarde."
             }
         },
         "songListTop": {
             "title": "Canciones más populares",
-            "description": "Las canciones más populares de la semana pasada, que han sido vistas y tocadas por otros usuarios",
+            "description": "Las canciones más populares de la semana pasada, vistas y tocadas por otros usuarios",
             "list": {
-                "error": "Error al cargar las canciones. Por favor, inténtelo de nuevo más tarde."
+                "error": "Error al cargar las canciones. Por favor, inténtalo de nuevo más tarde."
             }
         },
         "songEdit": {
@@ -305,10 +305,10 @@
         },
         "songNew": {
             "title": "Enviar canción",
-            "description": "Aquí puedes enviar una canción para que se añada al portal. La página está destinada únicamente a canciones españolas (el idioma de la canción no importa). Será revisada y añadida a la base de datos."
+            "description": "Aquí puedes enviar una canción para que la añadamos al portal. Solo aceptamos canciones españolas (no importa el idioma en que estén cantadas). La revisaremos y la añadiremos a la base de datos."
         },
         "playAlong": {
-            "toggle": "Tocar junto",
+            "toggle": "Tocar a la vez",
             "hint": "Reproduce el vídeo de YouTube y sigue los acordes en tiempo real.",
             "exit": "Volver a la letra",
             "nowPlaying": "Suena ahora",
@@ -316,7 +316,7 @@
             "changesIn": "en",
             "songEnd": "Fin de la canción",
             "seconds": "s",
-            "generateOwn": "¿No hay una línea de tiempo de acordes para esta canción? Prueba a generarla tú mismo.",
+            "generateOwn": "¿Esta canción aún no tiene línea de tiempo de acordes? Prueba a generarla.",
             "speed": "Velocidad",
             "transpose": "Transportar",
             "transposeUp": "Un semitono más alto",
@@ -338,7 +338,7 @@
                 "remaining": "Quedan unos {seconds}\u00a0s"
             },
             "title": "Generador de acordes",
-            "description": "Pega un enlace de YouTube y la inteligencia artificial creará una línea de tiempo de acordes para que puedas tocar junto a ella.",
+            "description": "Pega un enlace de YouTube y la inteligencia artificial creará una línea de tiempo de acordes para que puedas tocar a la vez.",
             "empty": "Todavía no hay ninguna canción generada.",
             "add": "Generar nueva",
             "submitTitle": "Generar acordes",
@@ -348,8 +348,8 @@
                 "submit": "Generar"
             },
             "loginRequired": {
-                "title": "Se requiere iniciar sesión",
-                "message": "Para enviar una nueva canción a generar, primero debes iniciar sesión.",
+                "title": "Inicia sesión para continuar",
+                "message": "Para enviar una canción nueva al generador, primero debes iniciar sesión.",
                 "action": "Iniciar sesión"
             },
             "queue": {
@@ -430,10 +430,10 @@
                 "label": "Disminuir letra",
                 "description": "Disminuir el tamaño de la letra en el texto de la canción"
             },
-            "transposeDisabled": "El transporte está desactivado porque no se encuentran acordes en el texto de la canción",
+            "transposeDisabled": "No se puede transportar la canción porque el texto no contiene acordes",
             "transposeLoadError": "No se pudo cargar la transposición guardada",
             "transposeSaveError": "No se pudo guardar la transposición",
-            "audioNotSupported": "Su navegador no soporta audio",
+            "audioNotSupported": "Tu navegador no es compatible con la reproducción de audio",
             "transposeHeader": "Transportar ({offset})",
             "transposed": {
                 "badge": "Transportada {offset}",
@@ -449,7 +449,7 @@
                 "songCount": "{count} canción | {count} canciones"
             },
             "authRequired": {
-                "title": "Inicio de sesión requerido",
+                "title": "Inicia sesión para continuar",
                 "description": "Para añadir esta canción a tus cancioneros, primero inicia sesión. Después volverás a esta canción.",
                 "login": "Iniciar sesión"
             },
@@ -482,7 +482,7 @@
             "name": "Nombre",
             "delete": {
                 "title": "Eliminar cancionero",
-                "message": "¿Realmente desea eliminar el cancionero \"{name}\"?",
+                "message": "¿Seguro que quieres eliminar el cancionero \"{name}\"?",
                 "success": "Cancionero eliminado con éxito",
                 "error": "Error al eliminar el cancionero"
             },
@@ -523,21 +523,21 @@
             "title": "Catálogo de artistas A-Z",
             "description": "Navega por la lista de artistas en orden alfabético de la A a la Z",
             "search": {
-                "error": "Error al buscar artistas. Por favor, inténtelo de nuevo más tarde."
+                "error": "Error al buscar artistas. Por favor, inténtalo de nuevo más tarde."
             }
         },
         "tagList": {
             "title": "Etiquetas",
             "description": "Aquí puedes navegar por categorías temáticas de canciones",
             "list": {
-                "error": "Error al cargar las canciones. Por favor, inténtelo de nuevo más tarde."
+                "error": "Error al cargar las canciones. Por favor, inténtalo de nuevo más tarde."
             }
         },
         "tagView": {
             "title": "Etiqueta #{title}",
-            "metaDescription": "Canciones con acordes y tablaturas {songTitles}",
+            "metaDescription": "Canciones con acordes y tablaturas: {songTitles}",
             "list": {
-                "error": "Error al cargar las canciones. Por favor, inténtelo de nuevo más tarde."
+                "error": "Error al cargar las canciones. Por favor, inténtalo de nuevo más tarde."
             },
             "pageTitle": "Canciones temáticas: {title}",
             "popular": "Más populares",
@@ -547,11 +547,11 @@
                 "popular": "Popular",
                 "popularTooltip": "Una de las más vistas esta semana",
                 "playAlong": "Toca a la vez",
-                "playAlongTooltip": "Acordes sincronizados con la grabación: toca junto al vídeo"
+                "playAlongTooltip": "Acordes sincronizados con la grabación: toca a la vez que el vídeo"
             }
         },
         "login": {
-            "title": "Elija un método de autenticación",
+            "title": "Elige un método de autenticación",
             "buttons": {
                 "signIn": "Iniciar sesión",
                 "register": "Registrarse",
@@ -572,9 +572,9 @@
             "errors": {
                 "4000002": "Este campo es obligatorio",
                 "4000006": "Correo electrónico y/o contraseña incorrectos",
-                "1060003": "Se ha enviado un correo electrónico con un código de recuperación a su dirección. Si no lo ha recibido, verifique que la dirección sea correcta.",
+                "1060003": "Se ha enviado un correo electrónico con un código de recuperación a tu dirección. Si no lo has recibido, comprueba que la dirección sea correcta.",
                 "1080002": "Correo electrónico verificado con éxito.",
-                "1080003": "Se ha enviado un correo electrónico con un código de verificación. Si no lo ha recibido, verifique que la dirección sea correcta."
+                "1080003": "Se ha enviado un correo electrónico con un código de verificación. Si no lo has recibido, comprueba que la dirección sea correcta."
             }
         },
         "verification": {
@@ -618,10 +618,10 @@
             "errors": {
                 "4000002": "Este campo es obligatorio",
                 "4000007": "Ya existe un usuario registrado con este correo electrónico.",
-                "4000006": "Esta contraseña se encuentra en un registro de contraseñas filtradas. Por favor, elija otra contraseña.",
-                "1040009": "Por favor, elija una contraseña para futuras autenticaciones.",
-                "1080003": "Se ha enviado un correo electrónico con un código de verificación. Si no lo ha recibido, verifique que la dirección sea correcta.",
-                "4070006": "El código de verificación es incorrecto o ya ha sido utilizado. Por favor, inténtelo de nuevo."
+                "4000006": "Esta contraseña aparece en un registro de contraseñas filtradas. Por favor, elige otra.",
+                "1040009": "Por favor, elige una contraseña para iniciar sesión en el futuro.",
+                "1080003": "Se ha enviado un correo electrónico con un código de verificación. Si no lo has recibido, comprueba que la dirección sea correcta.",
+                "4070006": "El código de verificación es incorrecto o ya se ha utilizado. Por favor, inténtalo de nuevo."
             },
             "email": {
                 "label": "Correo electrónico"
@@ -645,13 +645,13 @@
             "errors": {
                 "4000002": "Este campo es obligatorio",
                 "4000007": "Ya existe un usuario registrado con este correo electrónico.",
-                "4000006": "Esta contraseña se encuentra en un registro de contraseñas filtradas. Por favor, elija otra contraseña.",
-                "4000034": "Esta contraseña se encuentra en un registro de contraseñas filtradas. Por favor, elija otra contraseña.",
-                "1040009": "Por favor, elija una contraseña para futuras autenticaciones.",
+                "4000006": "Esta contraseña aparece en un registro de contraseñas filtradas. Por favor, elige otra.",
+                "4000034": "Esta contraseña aparece en un registro de contraseñas filtradas. Por favor, elige otra.",
+                "1040009": "Por favor, elige una contraseña para iniciar sesión en el futuro.",
                 "1050001": "¡Cambios guardados con éxito!",
-                "1060001": "Ha actualizado su cuenta con éxito. Por favor, cambie su contraseña o configure un método de inicio de sesión alternativo (por ejemplo, inicio de sesión social) en 60 minutos.",
-                "1080003": "Se ha enviado un correo electrónico con un código de verificación. Si no lo ha recibido, verifique que la dirección sea correcta.",
-                "4070006": "El código de verificación es incorrecto o ya ha sido utilizado. Por favor, inténtelo de nuevo."
+                "1060001": "Has recuperado tu cuenta con éxito. Cambia la contraseña o configura otro método de inicio de sesión (por ejemplo, con una red social) en los próximos 60 minutos.",
+                "1080003": "Se ha enviado un correo electrónico con un código de verificación. Si no lo has recibido, comprueba que la dirección sea correcta.",
+                "4070006": "El código de verificación es incorrecto o ya se ha utilizado. Por favor, inténtalo de nuevo."
             },
             "email": {
                 "label": "Correo electrónico"
@@ -673,8 +673,8 @@
             }
         },
         "sessionEnded": {
-            "title": "Su sesión ha terminado",
-            "description": "El tiempo asignado a la sesión ha expirado. Para continuar trabajando, vuelva a iniciar sesión"
+            "title": "Tu sesión ha terminado",
+            "description": "La sesión ha caducado. Para continuar, vuelve a iniciar sesión"
         },
         "userProfile": {
             "title": "Perfil de usuario",
@@ -690,14 +690,14 @@
                 "songbooks": "Cancioneros"
             },
             "preferences": {
-                "description": "Estos ajustes se guardan en su cuenta y se usan al abrir canciones.",
+                "description": "Estos ajustes se guardan en tu cuenta y se usan al abrir canciones.",
                 "instrument": "Instrumento predeterminado para acordes",
                 "loadError": "No se pudo cargar la configuración del perfil",
                 "saveSuccess": "Configuración guardada",
                 "saveError": "No se pudo guardar la configuración"
             },
             "songbooks": {
-                "description": "Tiene {count} cancioneros"
+                "description": "Tienes {count} cancioneros"
             }
         },
         "users": {
@@ -710,21 +710,21 @@
         },
         "auth": {
             "title": "Procesando",
-            "description": "Procesando. ¡Por favor, espere!",
+            "description": "Procesando. ¡Espera, por favor!",
             "errors": {
                 "unknownTitle": "Error de autorización desconocido",
-                "unknownDescription": "Intente autorizarse de nuevo.",
+                "unknownDescription": "Intenta autorizarte de nuevo.",
                 "blockedTitle": "El usuario está bloqueado",
-                "blockedDescription": "Póngase en contacto con el administrador del sistema.",
-                "invalidRightsTitle": "No tiene permisos para usar este sistema",
-                "invalidRightsDescription": "Póngase en contacto con el administrador del sistema.",
+                "blockedDescription": "Ponte en contacto con el administrador del sistema.",
+                "invalidRightsTitle": "No tienes permisos para usar este sistema",
+                "invalidRightsDescription": "Ponte en contacto con el administrador del sistema.",
                 "invalidRequestTitle": "Solicitud de autorización errónea",
-                "invalidRequestDescription": "Intente autorizarse de nuevo."
+                "invalidRequestDescription": "Intenta autorizarte de nuevo."
             }
         },
         "artistView": {
             "pageTitle": "Canciones de {artist}",
-            "metaDescription": "Canciones con acordes y tablaturas {songTitles}",
+            "metaDescription": "Canciones con acordes y tablaturas: {songTitles}",
             "popularHeading": "Canciones más populares",
             "allHeading": "Todas las canciones",
             "photoCredit": "Foto: {author}",
@@ -732,7 +732,7 @@
         },
         "notFound": {
             "title": "Página no encontrada",
-            "description": "Compruebe si la dirección de la página es correcta e inténtelo de nuevo, o vuelva a la página de inicio"
+            "description": "Comprueba si la dirección de la página es correcta e inténtalo de nuevo, o vuelve a la página de inicio"
         },
         "songView": {
             "titleSuffix": "acordes y letra",
@@ -741,12 +741,12 @@
     },
     "cookieConsent": {
         "title": "Política de cookies",
-        "description": "Este sitio utiliza cookies para proporcionar estadísticas de las canciones más populares y mejorar la experiencia del usuario. \nPor favor, acepte el uso de cookies para continuar utilizando este sitio.",
+        "description": "Este sitio utiliza cookies para proporcionar estadísticas de las canciones más populares y mejorar la experiencia del usuario. \nPor favor, acepta el uso de cookies para continuar utilizando este sitio.",
         "accept": "Acepto",
         "reject": "Cerrar"
     },
     "versionCheck": {
-        "updated": "Hay una nueva versión del sitio. Por favor, recargue la página.",
+        "updated": "Hay una nueva versión del sitio. Por favor, recarga la página.",
         "reloaded": "La página se ha recargado para abrir la versión más reciente del sitio."
     },
     "confirm": {
@@ -754,7 +754,7 @@
         "no": "No",
         "logout": {
             "title": "Cerrar sesión",
-            "message": "¿Realmente desea salir?",
+            "message": "¿Seguro que quieres cerrar sesión?",
             "yes": "Sí",
             "no": "No"
         }
@@ -766,12 +766,12 @@
         "logout": "Cerrar sesión"
     },
     "errors": {
-        "logoutFailed": "Ocurrió un error al cerrar sesión en el sistema, recargue la página e inténtelo de nuevo.",
-        "classifierLoadFailed": "Ocurrió un error al cargar los clasificadores del filtro, recargue la página e inténtelo de nuevo.",
-        "roleLoadFailed": "Ocurrió un error al cargar los roles de usuario, recargue la página e inténtelo de nuevo.",
-        "institutionLoadFailed": "Ocurrió un error al cargar las instituciones disponibles para el usuario, recargue la página e inténtelo de nuevo.",
-        "hospitalLoadFailed": "Ocurrió un error al cargar los hospitales disponibles para el usuario, recargue la página e inténtelo de nuevo.",
-        "forbidden": "No tiene permiso para realizar esta acción.",
+        "logoutFailed": "Se ha producido un error al cerrar sesión. Recarga la página e inténtalo de nuevo.",
+        "classifierLoadFailed": "Se ha producido un error al cargar los clasificadores del filtro. Recarga la página e inténtalo de nuevo.",
+        "roleLoadFailed": "Se ha producido un error al cargar los roles de usuario. Recarga la página e inténtalo de nuevo.",
+        "institutionLoadFailed": "Se ha producido un error al cargar las instituciones disponibles para el usuario. Recarga la página e inténtalo de nuevo.",
+        "hospitalLoadFailed": "Se ha producido un error al cargar los hospitales disponibles para el usuario. Recarga la página e inténtalo de nuevo.",
+        "forbidden": "No tienes permiso para realizar esta acción.",
         "loadFailed": "No se pudieron cargar los datos",
         "helpLoadFailed": "No se pudo cargar la información de ayuda",
         "loadSongFailed": "No se pudo cargar la canción",
@@ -797,18 +797,18 @@
         "composer": "Autor de la música",
         "poet": "Autor de la letra",
         "tags": "Etiquetas",
-        "youtubeLink": "Video de Youtube",
+        "youtubeLink": "Vídeo de YouTube",
         "createdAt": "Creado",
         "updatedAt": "Editado por última vez",
         "reference": "Referencia",
         "moreByArtist": "Más canciones de {artist}",
         "lyrics": "Letra de la canción",
         "body": "Texto de la canción con acordes",
-        "bodyTooltip": "Es preferible añadir canciones con letras completas. Use espacios en lugar de pestañas para el diseño del texto."
+        "bodyTooltip": "Es preferible añadir canciones con la letra completa. Usa espacios en lugar de tabulaciones para dar formato al texto."
     },
     "songs": {
         "save": {
-            "success": "Canción enviada con éxito para aprobación",
+            "success": "Canción enviada para su revisión",
             "error": "Error al guardar la canción"
         }
     },
@@ -826,7 +826,7 @@
         }
     },
     "error": {
-        "validation": "Por favor, complete los campos"
+        "validation": "Por favor, completa los campos"
     },
     "validations": {
         "required": "Este campo es obligatorio",
@@ -846,7 +846,7 @@
         "fontsTitle": "Fuentes del sistema",
         "touchModeTitle": "Modo táctil",
         "transparencyDescription": "La transparencia es un efecto visual que permite ver parte del fondo debajo de las ventanas o paneles activos. Este ajuste permite reducir o desactivar la transparencia para que el fondo sea sólido, mejorando el contraste entre el contenido y el fondo y facilitando la percepción del contenido. Adecuado para usuarios con discapacidad visual, dificultades de concentración o problemas de percepción del color.",
-        "animationsDescription": "Las animaciones son efectos de movimiento visual que aparecen durante las transiciones, clics y otras interacciones, como al abrir ventanas o cambiar elementos del menú. Este ajuste permite reducir o desactivar las animaciones para que la interfaz sea más tranquila y menos distractora. Importante para usuarios con trastornos vestibulares o sensibilidad al movimiento.",
+        "animationsDescription": "Las animaciones son efectos de movimiento visual que aparecen durante las transiciones, clics y otras interacciones, como al abrir ventanas o cambiar elementos del menú. Este ajuste permite reducir o desactivar las animaciones para que la interfaz sea más tranquila y distraiga menos. Importante para usuarios con trastornos vestibulares o sensibilidad al movimiento.",
         "fontsDescription": "Las fuentes del sistema son las fuentes predeterminadas del dispositivo o sistema operativo. Su uso mejora la legibilidad y el reconocimiento del texto al proporcionar una apariencia de texto consistente y familiar.",
         "touchModeDescription": "Cuando el modo táctil está activado, la aplicación se optimiza para su uso con el dedo en pantallas táctiles. Los elementos pulsables (botones, menús, etc.) se agrandan para mejorar la usabilidad.",
         "themeAuto": "Automático",

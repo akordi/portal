@@ -1,12 +1,12 @@
 {
     "title": {
-        "default": "Akordai.lt",
-        "prefix": "Lietuviškų dainų akordai, tabulaturės ir žodžiai - ",
-        "fullName": "Akordai.lt",
-        "fullNameFormatted": "Akordai.lt",
-        "subheader": "Dainų žodžių, akordų ir tabulaturų saugykla",
+        "default": "Akordi.lt",
+        "prefix": "Lietuviškų dainų akordai, tabulatūros ir žodžiai - ",
+        "fullName": "Akordi.lt",
+        "fullNameFormatted": "Akordi.lt",
+        "subheader": "Dainų žodžių, akordų ir tabulatūrų saugykla",
         "shortName": "Akordai",
-        "description": "Ieškokite akordų ir dainų žodžių lietuviškoms dainoms ir raskite tūkstančius populiarių dainų duomenų bazėje."
+        "description": "Ieškokite lietuviškų dainų akordų ir žodžių – duomenų bazėje rasite tūkstančius populiarių dainų."
     },
     "lx": {
         "shell": {
@@ -271,7 +271,7 @@
         },
         "dashboard": {
             "title": "Pradinis puslapis",
-            "disclaimer": "Visas čia esančios medžiagos yra skirtos tik mokymosi tikslams. Daugelis čia esančių dainų yra vartotojų interpretacijos ir gali tiksliai neatitikti originalo. Jei čia yra tavo daina ir nenori, kad ją mokytųsi kiti, arba turi klausimų ar komentarų, rašyk į info[at]akordi.lv.",
+            "disclaimer": "Visa čia esanti medžiaga skirta tik mokymosi tikslams. Daugelis čia esančių dainų yra vartotojų interpretacijos ir gali tiksliai neatitikti originalo. Jei čia yra jūsų daina ir nenorite, kad jos mokytųsi kiti, arba turite klausimų ar pastabų, rašykite info[at]akordi.lv.",
             "featuredLink": "Žiūrėti dainas",
             "featuredSongs": "Populiariausios:"
         },
@@ -280,7 +280,7 @@
         },
         "songSearch": {
             "title": "Dainų paieška",
-            "description": "Naudokite paiešką ir raskite, ką pagroti iš akordai.lt dainų",
+            "description": "Naudokite paiešką ir raskite, ką pagroti iš akordi.lt dainų",
             "search": {
                 "error": "Klaida ieškant dainų. Prašome bandyti vėliau."
             }
@@ -305,18 +305,18 @@
         },
         "songNew": {
             "title": "Pateikti dainą",
-            "description": "Čia galite pateikti dainą, kad ji būtų pridėta prie portalo. Puslapis skirtas tik lietuviškoms dainoms (dainos kalbai nėra reikšmės). Ji bus patikrinta ir pridėta prie duomenų bazės."
+            "description": "Čia galite pateikti dainą, kad ji būtų įtraukta į portalą. Priimame tik lietuviškas dainas (kalba, kuria dainuojama, nesvarbi). Dainą patikrinsime ir įtrauksime į duomenų bazę."
         },
         "playAlong": {
             "toggle": "Groti kartu",
-            "hint": "Leisk YouTube vaizdo įrašą ir sek akordus realiu laiku.",
+            "hint": "Leiskite YouTube vaizdo įrašą ir sekite akordus realiuoju laiku.",
             "exit": "Atgal į tekstą",
             "nowPlaying": "Dabar skamba",
             "nextChord": "Kitas",
             "changesIn": "po",
             "songEnd": "Dainos pabaiga",
             "seconds": "s",
-            "generateOwn": "Nėra akordų laiko juostos šiai dainai? Pabandyk sugeneruoti pats.",
+            "generateOwn": "Šiai dainai nėra akordų laiko juostos? Pabandykite ją sugeneruoti patys.",
             "speed": "Greitis",
             "transpose": "Transponuoti",
             "transposeUp": "Pustoniu aukščiau",
@@ -338,7 +338,7 @@
                 "remaining": "Liko apie {seconds}\u00a0s"
             },
             "title": "Akordų generatorius",
-            "description": "Įklijuok YouTube nuorodą, ir dirbtinis intelektas sukurs akordų laiko juostą, kuriai galėsi groti kartu.",
+            "description": "Įklijuokite YouTube nuorodą, ir dirbtinis intelektas sukurs akordų laiko juostą, pagal kurią galėsite groti kartu.",
             "empty": "Kol kas nėra nė vieno sugeneruoto akordų įrašo.",
             "add": "Generuoti naują",
             "submitTitle": "Generuoti akordus",
@@ -349,7 +349,7 @@
             },
             "loginRequired": {
                 "title": "Būtina prisijungti",
-                "message": "Norint pateikti naują dainą generavimui, pirmiausia reikia prisijungti.",
+                "message": "Norėdami pateikti naują dainą akordams generuoti, pirmiausia prisijunkite.",
                 "action": "Prisijungti"
             },
             "queue": {
@@ -359,7 +359,7 @@
             },
             "workers": {
                 "offline": "Generatorius šiuo metu neprieinamas",
-                "offlineHint": "Šiuo metu neprisijungęs nė vienas akordų generavimo kompiuteris, todėl naujų pateikimų apdoroti negalime. Užsuk vėliau!"
+                "offlineHint": "Šiuo metu neprisijungęs nė vienas akordų generavimo kompiuteris, todėl naujų pateikimų apdoroti negalime. Užsukite vėliau!"
             },
             "limit": {
                 "remaining": "Šiandien liko pateikimų: {remaining} iš {limit}",
@@ -367,24 +367,24 @@
             },
             "status": {
                 "pending": "Laukiama eilėje...",
-                "position": "Prieš tave eilėje: {count}",
+                "position": "Prieš jus eilėje: {count}",
                 "running": "Generuojami akordai...",
                 "exists": "Ši daina jau yra pridėta",
-                "rateLimited": "Pasiektas pateikimų limitas. Bandyk vėliau.",
+                "rateLimited": "Pasiektas pateikimų limitas. Bandykite vėliau.",
                 "error": "Nepavyko sugeneruoti akordų"
             },
             "errors": {
-                "invalidUrl": "Nurodyk galiojančią YouTube nuorodą",
+                "invalidUrl": "Nurodykite galiojančią YouTube nuorodą",
                 "submitFailed": "Nepavyko pateikti dainos",
                 "loadFailed": "Nepavyko įkelti duomenų"
             },
             "rating": {
-                "yours": "Tavo įvertinimas",
+                "yours": "Jūsų įvertinimas",
                 "average": "Vidutinis įvertinimas"
             }
         },
         "akordiSongView": {
-            "title": "Akordai.lt dainos",
+            "title": "Akordi.lt dainos",
             "copy": {
                 "label": "Kopijuoti dainą",
                 "description": "Kopijuoti dainos tekstą, kad sukurtumėte savo versiją"
@@ -404,7 +404,7 @@
             },
             "showGuitarChords": {
                 "label": "Rodyti gitaros akordus",
-                "description": "Rodyti arba slėpti dainos akordų tabulatūrą gitara"
+                "description": "Rodyti arba slėpti dainos akordų tabulatūrą gitarai"
             },
             "showUkuleleChords": {
                 "label": "Rodyti ukulelės akordus",
@@ -437,7 +437,7 @@
             "transposeHeader": "Transponuoti ({offset})",
             "transposed": {
                 "badge": "Transponuota {offset}",
-                "tooltip": "Daina rodoma transponuota {offset} pustonių nuo originalios tonacijos. Spustelėk „Originalas“, kad grąžintum užrašytą tonaciją.",
+                "tooltip": "Daina rodoma transponuota {offset} pustonių nuo originalios tonacijos. Spustelėkite „Originalas“, kad grįžtumėte prie užrašytos tonacijos.",
                 "reset": "Originalas",
                 "resetDescription": "Grąžinti originalią dainos tonaciją"
             },
@@ -446,7 +446,7 @@
                 "description": "Pridėkite šią dainą į vieną iš savo dainų knygų",
                 "success": "Daina sėkmingai pridėta",
                 "error": "Klaida pridedant dainą",
-                "songCount": "{count} daina | {count} dainos"
+                "songCount": "{count} daina | {count} dainos | {count} dainų"
             },
             "authRequired": {
                 "title": "Reikia prisijungti",
@@ -511,17 +511,17 @@
                 "title": "Dalintis dainų knyga",
                 "button": "Dalintis",
                 "toggle": "Vieša",
-                "toggleHint": "Jei įjungta, bet kas su nuoroda gali peržiūrėti šią dainų knygą",
+                "toggleHint": "Jei įjungta, šią dainų knygą gali peržiūrėti bet kas, turintis nuorodą",
                 "linkLabel": "Nuoroda",
                 "copy": "Kopijuoti nuorodą",
                 "copied": "Nuoroda nukopijuota",
-                "notPublicHint": "Įjunk viešą rodinį, kad gautum nuorodą",
+                "notPublicHint": "Įjunkite viešą rodinį, kad gautumėte nuorodą",
                 "error": "Nepavyko pakeisti viešumo būsenos"
             }
         },
         "akordiArtistLetter": {
             "title": "Atlikėjų katalogas A-Z",
-            "description": "Naršyti atlikėjų sąrašą abėcėlės tvarka nuo A iki Z",
+            "description": "Naršykite atlikėjų sąrašą abėcėlės tvarka nuo A iki Z",
             "search": {
                 "error": "Klaida ieškant atlikėjų. Prašome bandyti vėliau."
             }
@@ -535,7 +535,7 @@
         },
         "tagView": {
             "title": "Žyma #{title}",
-            "metaDescription": "Dainos su akordais ir tabulaturėmis {songTitles}",
+            "metaDescription": "Dainos su akordais ir tabulatūromis: {songTitles}",
             "list": {
                 "error": "Klaida įkeliant dainas. Prašome bandyti vėliau."
             },
@@ -546,8 +546,8 @@
             "badges": {
                 "popular": "Populiari",
                 "popularTooltip": "Viena labiausiai žiūrimų šią savaitę",
-                "playAlong": "Grok kartu",
-                "playAlongTooltip": "Akordai sinchronizuoti su įrašu – grok kartu su vaizdo įrašu"
+                "playAlong": "Groti kartu",
+                "playAlongTooltip": "Akordai sinchronizuoti su įrašu – grokite kartu su vaizdo įrašu"
             }
         },
         "login": {
@@ -649,7 +649,7 @@
                 "4000034": "Šis slaptažodis rastas nutekėjusių slaptažodžių registre. Prašome pasirinkti kitą slaptažodį.",
                 "1040009": "Prašome pasirinkti slaptažodį tolesniam autentifikavimui.",
                 "1050001": "Pakeitimai sėkmingai išsaugoti!",
-                "1060001": "Sėkmingai atnaujinote savo paskyrą. Prašome pakeisti slaptažodį arba nustatyti alternatyvų prisijungimo būdą (pvz., socialinį prisijungimą) per 60 minučių.",
+                "1060001": "Sėkmingai atkūrėte savo paskyrą. Per 60 minučių pakeiskite slaptažodį arba nustatykite kitą prisijungimo būdą (pvz., prisijungimą per socialinį tinklą).",
                 "1080003": "El. laiškas su patvirtinimo kodu išsiųstas. Jei jo negavote, patikrinkite, ar el. paštas nurodytas teisingai.",
                 "4070006": "Patvirtinimo kodas neteisingas arba jau panaudotas. Prašome bandyti dar kartą."
             },
@@ -724,11 +724,11 @@
         },
         "artistView": {
             "pageTitle": "{artist} dainos",
-            "metaDescription": "Dainos su akordais ir tabulaturėmis {songTitles}",
+            "metaDescription": "Dainos su akordais ir tabulatūromis: {songTitles}",
             "popularHeading": "Populiariausios dainos",
             "allHeading": "Visos dainos",
             "photoCredit": "Nuotrauka: {author}",
-            "songCountLabel": "daina su akordais ir žodžiais | dainos su akordais ir žodžiais"
+            "songCountLabel": "daina su akordais ir žodžiais | dainos su akordais ir žodžiais | dainų su akordais ir žodžiais"
         },
         "notFound": {
             "title": "Puslapis nerastas",
@@ -797,18 +797,18 @@
         "composer": "Muzikos autorius",
         "poet": "Žodžių autorius",
         "tags": "Žymės",
-        "youtubeLink": "Youtube video",
+        "youtubeLink": "YouTube vaizdo įrašas",
         "createdAt": "Sukurta",
         "updatedAt": "Paskutinį kartą redaguota",
         "reference": "Nuoroda",
-        "moreByArtist": "Daugiau dainų nuo {artist}",
+        "moreByArtist": "Daugiau atlikėjo dainų: {artist}",
         "lyrics": "Dainos žodžiai",
         "body": "Dainos tekstas su akordais",
-        "bodyTooltip": "Pageidautina pridėti dainas su pilnais dainų tekstais. Teksto išdėstymui naudoti tarpus, o ne tabuliavimą."
+        "bodyTooltip": "Pageidautina pridėti dainas su visu tekstu. Tekstui išdėstyti naudokite tarpus, o ne tabuliavimo ženklus."
     },
     "songs": {
         "save": {
-            "success": "Daina sėkmingai pateikta patvirtinimui",
+            "success": "Daina sėkmingai pateikta tvirtinti",
             "error": "Klaida išsaugant dainą"
         }
     },
