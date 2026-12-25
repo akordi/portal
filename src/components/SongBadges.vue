@@ -24,7 +24,7 @@ const ICONS = { popular: 'star-filled', playAlong: 'play' };
 .song-badges {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.375rem;
-  margin-top: 0.375rem;
+  gap: var(--space-0500);
+  margin-top: var(--space-0500);
 }
 </style>

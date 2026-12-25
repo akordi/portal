@@ -210,7 +210,7 @@ const passwordFormActions = computed(() => [
       v-if="oidcNodes.length > 0"
       :items="oidcNodes"
       @actionClick="selectProvider"
-      style="margin-bottom: 20px"
+      style="margin-bottom: var(--space-1500)"
     >
     </LxList>
     <LxForm

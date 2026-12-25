@@ -20,8 +20,8 @@ function tagLink(tag) {
 .song-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-0500, 0.5rem);
-  margin-bottom: var(--space-1000, 1rem);
+  gap: var(--space-0500);
+  margin-bottom: var(--space-1000);
 }
 </style>
 <template>
