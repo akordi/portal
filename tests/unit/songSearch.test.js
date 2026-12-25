@@ -16,7 +16,7 @@ vi.mock('@akordi/lx-ui', async () => ({
     template:
       '<div><header v-for="item in items" :key="item.id"><slot name="customItem" v-bind="item" /></header></div>',
   },
-  LxContentSwitcher: { name: 'LxContentSwitcher', props: ['modelValue'], template: '<div />' },
+  LxValuePicker: { name: 'LxValuePicker', props: ['modelValue'], template: '<div />' },
   LxLoader: { name: 'LxLoader', props: ['loading'], template: '<div />' },
 }));
 vi.mock('@/services/akordiService', () => ({ default: { search } }));

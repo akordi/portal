@@ -1,6 +1,6 @@
 <script setup>
 import akordiService from '@/services/akordiService';
-import { LxContentSwitcher, LxList, LxLoader } from '@akordi/lx-ui';
+import { LxList, LxLoader, LxValuePicker } from '@akordi/lx-ui';
 import { onMounted, onUnmounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { listTexts } from '@/utils/texts';
@@ -191,7 +191,8 @@ em {
 }
 </style>
 <template>
-  <LxContentSwitcher
+  <LxValuePicker
+    variant="tags"
     v-model="currentSection"
     :items="[
       { id: 'songSearch', name: $t('pages.songSearch.title') },

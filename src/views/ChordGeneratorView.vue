@@ -129,7 +129,7 @@ onMounted(async () => {
       style="display: flex; align-items: center; gap: 0.5rem; margin-top: var(--space-2000)"
     >
       <LxRating :model-value="song.averageRating || 0" read-only kind="5stars" :focusable="false" />
-      <span class="lx-secondary">{{ ratingSummary }}</span>
+      <span class="lx-data">{{ ratingSummary }}</span>
     </div>
 
     <div
