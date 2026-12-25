@@ -824,6 +824,12 @@ onUnmounted(() => {
   font-weight: 600;
 }
 
+.song-chords {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
 /* Play-along entry CTA — sits at the top of the song content. */
 .play-along-cta {
   display: flex;
@@ -833,6 +839,16 @@ onUnmounted(() => {
 }
 .play-along-cta-hint {
   margin: 0;
+}
+
+@media (max-width: 600px) {
+  .play-along-cta-hint {
+    display: none;
+  }
+  .song-chords .chord-svg-container {
+    margin: 0;
+    zoom: 0.8;
+  }
 }
 </style>
 <template>
@@ -1005,7 +1021,7 @@ onUnmounted(() => {
         />
       </LxSection>
       <LxSection v-show="hasChords && settingsStore.showChords" id="chords">
-        <div style="display: flex; flex-wrap: wrap; align-items: flex-start">
+        <div class="song-chords">
           <ChordSvg
             :chord="chord"
             :instrument="settingsStore.instrument"
