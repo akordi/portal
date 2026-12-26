@@ -1,8 +1,11 @@
+import useArtistListStore from '@/stores/useArtistListStore';
 import useArtistStore from '@/stores/useArtistStore';
 import useDashboardStore from '@/stores/useDashboardStore';
+import useSongListStore from '@/stores/useSongListStore';
 import useSongStore from '@/stores/useSongStore';
 import useTagStore from '@/stores/useTagStore';
 import useViewStore from '@/stores/useViewStore';
+import { letterFromRoute, topSongsTitle } from '@/utils/listPages';
 import { tagHeading } from '@/utils/tagPage';
 import { tagUrlParam } from '@/utils/tagUrl';
 
@@ -108,6 +111,25 @@ async function prefetchArtist({ route, router, pinia, ssrContext }) {
   viewStore.goBack = true;
 }
 
+async function prefetchTopSongs({ pinia, i18n }) {
+  await useSongListStore(pinia).load('songListTop');
+  const viewStore = useViewStore(pinia);
+  viewStore.title = topSongsTitle(i18n.global.t);
+  viewStore.goBack = true;
+}
+
+async function prefetchArtistList({ route, router, pinia, ssrContext }) {
+  const outcome = ssrContext;
+  const store = useArtistListStore(pinia);
+  const letter = letterFromRoute(route);
+  await store.load(letter);
+  // The menu used to link to /find/0, which is empty on most sites.
+  if (letter === '0' && !store.artists.length) {
+    outcome.redirect = router.resolve({ name: 'akordiArtistList' }).path;
+  }
+  useViewStore(pinia).goBack = true;
+}
+
 async function prefetchDashboard({ pinia }) {
   await useDashboardStore(pinia).load();
 }
@@ -123,6 +145,9 @@ const prefetchers = {
   songbookViewSongView: prefetchSong,
   tagView: prefetchTag,
   akordiArtistView: prefetchArtist,
+  songListTop: prefetchTopSongs,
+  akordiArtistList: prefetchArtistList,
+  akordiArtistLetter: prefetchArtistList,
 };
 
 /**

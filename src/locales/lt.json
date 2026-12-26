@@ -293,6 +293,8 @@
             }
         },
         "songListTop": {
+            "pageTitle": "Populiariausios dainos",
+            "metaDescription": "Praėjusios savaitės populiariausios dainos su akordais ir žodžiais: {songTitles}",
             "title": "Populiariausios dainos",
             "description": "Praėjusios savaitės populiariausios dainos, kurias žiūrėjo ir grojo kiti vartotojai",
             "list": {
@@ -520,6 +522,9 @@
             }
         },
         "akordiArtistLetter": {
+            "pageTitle": "Atlikėjai ir grupės A–Z",
+            "letterPageTitle": "Atlikėjai ir grupės: {letter}",
+            "metaDescription": "Atlikėjai ir grupės – dainų akordai ir žodžiai: {names}",
             "title": "Atlikėjų katalogas A-Z",
             "description": "Naršykite atlikėjų sąrašą abėcėlės tvarka nuo A iki Z",
             "search": {
@@ -723,6 +728,8 @@
             }
         },
         "artistView": {
+            "folkSong": "liaudies daina",
+            "folkSongs": "liaudies dainos",
             "pageTitle": "{artist} dainos",
             "metaDescription": "Dainos su akordais ir tabulatūromis: {songTitles}",
             "popularHeading": "Populiariausios dainos",

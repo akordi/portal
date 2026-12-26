@@ -293,6 +293,8 @@
             }
         },
         "songListTop": {
+            "pageTitle": "Canciones más populares",
+            "metaDescription": "Canciones populares con acordes y letra: {songTitles}",
             "title": "Canciones más populares",
             "description": "Las canciones más populares de la semana pasada, vistas y tocadas por otros usuarios",
             "list": {
@@ -520,6 +522,9 @@
             }
         },
         "akordiArtistLetter": {
+            "pageTitle": "Artistas y grupos A–Z",
+            "letterPageTitle": "Artistas y grupos: {letter}",
+            "metaDescription": "Artistas y grupos con acordes y letras de sus canciones: {names}",
             "title": "Catálogo de artistas A-Z",
             "description": "Navega por la lista de artistas en orden alfabético de la A a la Z",
             "search": {
@@ -723,6 +728,8 @@
             }
         },
         "artistView": {
+            "folkSong": "canción popular",
+            "folkSongs": "canciones populares",
             "pageTitle": "Canciones de {artist}",
             "metaDescription": "Canciones con acordes y tablaturas: {songTitles}",
             "popularHeading": "Canciones más populares",

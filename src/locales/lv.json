@@ -293,6 +293,8 @@
             }
         },
         "songListTop": {
+            "pageTitle": "Populārākās latviešu dziesmas",
+            "metaDescription": "Pagājušās nedēļas populārākās dziesmas ar akordiem un vārdiem: {songTitles}",
             "title": "Populārākās dziesmas",
             "description": "Pagājušās nedēļas populārākās dziesmas, kuras ir skatījušies un spēlējuši citi lietotāji",
             "list": {
@@ -520,6 +522,9 @@
             }
         },
         "akordiArtistLetter": {
+            "pageTitle": "Mākslinieki un grupas A–Z",
+            "letterPageTitle": "Mākslinieki un grupas: {letter}",
+            "metaDescription": "Mākslinieki un grupas ar dziesmu akordiem un vārdiem: {names}",
             "title": "Mākslinieku katalogs A-Z",
             "description": "Pārlūko mākslinieku sarakstu alfabēta secībā no A līdz Z",
             "search": {
@@ -535,7 +540,7 @@
         },
         "tagView": {
             "title": "Birka #{title}",
-            "metaDescription": "Dziesmas ar akordiem un tabulatūrām {songTitles}",
+            "metaDescription": "Dziesmas ar akordiem un tabulatūrām: {songTitles}",
             "list": {
                 "error": "Kļūda ielādējot dziesmas. Lūdzu mēģiniet vēlāk."
             },
@@ -723,8 +728,10 @@
             }
         },
         "artistView": {
+            "folkSong": "tautasdziesma",
+            "folkSongs": "tautasdziesmas",
             "pageTitle": "{artist} dziesmas",
-            "metaDescription": "Dziesmas ar akordiem un tabulatūrām {songTitles}",
+            "metaDescription": "Dziesmas ar akordiem un tabulatūrām: {songTitles}",
             "popularHeading": "Populārākās dziesmas",
             "allHeading": "Visas dziesmas",
             "photoCredit": "Foto: {author}",

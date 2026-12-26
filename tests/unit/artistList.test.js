@@ -1,31 +1,47 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
 import { reactive } from 'vue';
+import { createPinia, setActivePinia } from 'pinia';
 
-const { getArtists, push, holder } = vi.hoisted(() => ({
+vi.hoisted(() => vi.resetModules());
+
+const { getArtists, holder } = vi.hoisted(() => ({
   getArtists: vi.fn(),
-  push: vi.fn(),
   holder: {},
 }));
 
 vi.mock('@akordi/lx-ui', () => ({
   LxList: { name: 'LxList', props: ['items'], template: '<div />' },
-  LxLoaderView: { name: 'LxLoaderView', template: '<div><slot /></div>' },
-  LxValuePicker: { name: 'LxValuePicker', props: ['modelValue'], template: '<div />' },
 }));
 vi.mock('@/services/akordiService', () => ({
   default: { getArtists, getArtistLetters: () => Promise.resolve({ data: ['A', 'B'] }) },
 }));
 vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: (key) => key }) }));
-vi.mock('vue-router', () => ({ useRoute: () => holder.route, useRouter: () => ({ push }) }));
+vi.mock('vue-router', () => ({
+  useRoute: () => holder.route,
+  useRouter: () => ({
+    resolve: ({ name, params }) => ({
+      path: name === 'akordiArtistList' ? '/akordi/artists' : `/find/${params.letter}`,
+    }),
+  }),
+}));
+vi.mock('@vueuse/head', () => ({
+  useHead: (head) => {
+    holder.head = head;
+  },
+}));
 vi.mock('@/stores/useViewStore', () => ({ default: () => ({ goBack: false }) }));
 vi.mock('@/stores/useNotifyStore', () => ({ default: () => ({ pushError: vi.fn() }) }));
 vi.mock('@/utils/texts', () => ({ listTexts: () => ({}) }));
 
 import ArtistList from '@/views/ArtistList.vue';
 
-const page = (title) => ({ data: { content: [{ id: 1, title, songCount: 2 }], totalElements: 1 } });
-const picker = (wrapper) => wrapper.findComponent({ name: 'LxValuePicker' });
+const page = (title) => ({
+  data: { content: [{ id: 1, title, url: `/band/1-${title}`, songCount: 2 }], totalElements: 1 },
+});
+const RouterLink = { props: ['to'], template: '<a><slot /></a>' };
+const mountList = () => mount(ArtistList, { global: { components: { RouterLink } } });
+const current = (wrapper) => wrapper.find('[aria-current="page"]').text();
 const titles = (wrapper) =>
   wrapper
     .findComponent({ name: 'LxList' })
@@ -34,13 +50,14 @@ const titles = (wrapper) =>
 
 beforeEach(() => {
   vi.clearAllMocks();
+  setActivePinia(createPinia());
   holder.route = reactive({ params: { letter: 'a' } });
   getArtists.mockImplementation(({ letter }) => Promise.resolve(page(letter)));
 });
 
 describe('ArtistList', () => {
   it('follows the letter in the URL, e.g. on browser back', async () => {
-    const wrapper = mount(ArtistList);
+    const wrapper = mountList();
     await flushPromises();
     holder.route.params = { letter: 'b' };
     await flushPromises();
@@ -52,7 +69,7 @@ describe('ArtistList', () => {
       ['b', 0],
       ['a', 0],
     ]);
-    expect(picker(wrapper).props('modelValue')).toBe('a');
+    expect(current(wrapper)).toBe('A');
     expect(titles(wrapper)).toEqual(['a (2)']);
   });
 
@@ -63,7 +80,7 @@ describe('ArtistList', () => {
         resolveSlow = resolve;
       })
     );
-    const wrapper = mount(ArtistList);
+    const wrapper = mountList();
     await flushPromises();
     holder.route.params = { letter: 'b' };
     await flushPromises();
@@ -73,11 +90,23 @@ describe('ArtistList', () => {
     expect(titles(wrapper)).toEqual(['b (2)']);
   });
 
-  it('defaults to 0 without a letter', async () => {
+  it('opens the letter A without one, under a single canonical address', async () => {
     holder.route = reactive({ params: {} });
-    mount(ArtistList);
+    const wrapper = mountList();
     await flushPromises();
-    expect(getArtists.mock.calls[0][0].letter).toBe('0');
-    expect(push).not.toHaveBeenCalled();
+    expect(getArtists.mock.calls[0][0].letter).toBe('a');
+    expect(holder.head.link.value[0].href).toMatch(/\/akordi\/artists$/);
+    expect(wrapper.findComponent({ name: 'LxList' }).props('items')[0].href).toEqual({
+      name: 'akordiArtistView',
+      params: { url: '1-a' },
+    });
+  });
+
+  it('keeps a letter without artists out of the search index', async () => {
+    getArtists.mockResolvedValue({ data: { content: [], totalElements: 0 } });
+    holder.route = reactive({ params: { letter: 'q' } });
+    mountList();
+    await flushPromises();
+    expect(holder.head.meta.value).toContainEqual({ name: 'robots', content: 'noindex,follow' });
   });
 });

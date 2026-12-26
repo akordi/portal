@@ -1,4 +1,4 @@
-import { LxBadge, LxList } from '@akordi/lx-ui';
+import { LxBadge, LxList, LxValuePicker } from '@akordi/lx-ui';
 
 const routes = [
   {
@@ -78,6 +78,7 @@ const routes = [
         meta: {
           title: 'pages.akordiArtistLetter.title',
           anonymous: true,
+          hydrationPreload: [LxList],
           category: 'songs',
           siteMapOrder: 4,
         },
@@ -89,6 +90,7 @@ const routes = [
         meta: {
           title: 'pages.akordiArtistLetter.title',
           anonymous: true,
+          hydrationPreload: [LxList],
         },
         component: () => import('@/views/ArtistList.vue'),
       },
@@ -168,6 +170,7 @@ const routes = [
           title: 'pages.songListTop.title',
           description: 'pages.songListTop.description',
           anonymous: true,
+          hydrationPreload: [LxList, LxValuePicker],
           category: 'songs',
           siteMapOrder: 3,
           breadcrumbs: [{ text: 'pages.songSearch.title', to: { name: 'songSearch' } }],

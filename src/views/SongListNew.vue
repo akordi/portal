@@ -2,5 +2,5 @@
 import SongList from '@/components/SongList.vue';
 </script>
 <template>
-  <SongList section="songListNew" sort="createdDate,desc" />
+  <SongList section="songListNew" />
 </template>

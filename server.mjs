@@ -66,6 +66,9 @@ const SSR_ROUTE_PATTERNS = [
   /^\/top\/song\/[^/]+\/?$/,
   /^\/band\/[^/]+\/?$/,
   /^\/tag\/[^/]+\/?$/,
+  /^\/top\/?$/,
+  /^\/akordi\/artists\/?$/,
+  /^\/find\/[^/]+\/?$/,
 ];
 
 function isSsrRoute(path) {

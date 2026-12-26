@@ -293,6 +293,8 @@
             }
         },
         "songListTop": {
+            "pageTitle": "Populaarseimad laulud",
+            "metaDescription": "Eelmise nädala populaarseimad laulud akordide ja sõnadega: {songTitles}",
             "title": "Populaarseimad laulud",
             "description": "Eelmise nädala populaarseimad laulud, mida teised kasutajad on vaadanud ja mänginud",
             "list": {
@@ -520,6 +522,9 @@
             }
         },
         "akordiArtistLetter": {
+            "pageTitle": "Esitajad A–Z",
+            "letterPageTitle": "Esitajad: {letter}",
+            "metaDescription": "Esitajad, kelle laulude akordid ja sõnad siit leiate: {names}",
             "title": "Esitajate kataloog A-Z",
             "description": "Sirvige esitajate nimekirja tähestikulises järjekorras A-st Z-ni",
             "search": {
@@ -723,6 +728,8 @@
             }
         },
         "artistView": {
+            "folkSong": "rahvalaul",
+            "folkSongs": "rahvalaulud",
             "pageTitle": "{artist} laulud",
             "metaDescription": "Laulud akordide ja tabulatuuridega: {songTitles}",
             "popularHeading": "Populaarseimad laulud",
