@@ -96,7 +96,7 @@ onMounted(() => {
         icon="users"
         :label="$t('pages.akordiArtistLetter.title')"
         :description="$t('pages.akordiArtistLetter.description')"
-        :to="{ name: 'akordiArtistLetter', params: { letter: '0' } }"
+        :to="{ name: 'akordiArtistList' }"
       />
       <LxTile
         v-if="authStore.isAuthorized"

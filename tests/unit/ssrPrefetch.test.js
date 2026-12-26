@@ -8,13 +8,16 @@ import { createPinia } from 'pinia';
 // each starts from an empty module registry to get modules bound to its own.
 vi.hoisted(() => vi.resetModules());
 
-const { getSong, getTag, getSongs, getFeaturedTags, getArtist } = vi.hoisted(() => ({
-  getArtist: vi.fn(),
-  getSong: vi.fn(),
-  getTag: vi.fn(),
-  getSongs: vi.fn(),
-  getFeaturedTags: vi.fn(),
-}));
+const { getSong, getTag, getSongs, getFeaturedTags, getArtist, getArtists, getArtistLetters } =
+  vi.hoisted(() => ({
+    getArtist: vi.fn(),
+    getArtists: vi.fn(),
+    getArtistLetters: vi.fn(),
+    getSong: vi.fn(),
+    getTag: vi.fn(),
+    getSongs: vi.fn(),
+    getFeaturedTags: vi.fn(),
+  }));
 
 vi.mock('@/services/akordiService', () => ({
   default: {
@@ -24,6 +27,8 @@ vi.mock('@/services/akordiService', () => ({
     getSongs,
     getFeaturedTags,
     getArtist,
+    getArtists,
+    getArtistLetters,
   },
 }));
 const viewStore = { title: null, description: null, goBack: null };
@@ -40,8 +45,11 @@ const PATH_BY_ROUTE = {
   tagView: '/tag',
   akordiArtistView: '/band',
 };
+const CATALOGUE = '/akordi/artists';
 const router = {
-  resolve: ({ name, params }) => ({ path: `${PATH_BY_ROUTE[name]}/${params.url}` }),
+  resolve: ({ name, params }) => ({
+    path: name === 'akordiArtistList' ? CATALOGUE : `${PATH_BY_ROUTE[name]}/${params.url}`,
+  }),
 };
 
 const song = {
@@ -290,5 +298,51 @@ describe('prefetchRoute for an artist page', () => {
     getArtist.mockRejectedValue({ response: { status: 404 } });
     await expect(run('61-ZIEMASSVETKU')).rejects.toBeDefined();
     expect(ssrContext.status).toBe(404);
+  });
+});
+
+describe('prefetchRoute for the list pages', () => {
+  const i18n = { global: { t: (key) => key } };
+  let pinia;
+  let ssrContext;
+  const run = (name, params = {}) =>
+    prefetchRoute({ route: { name, params }, router, pinia, ssrContext, i18n });
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    pinia = createPinia();
+    ssrContext = { status: 200, redirect: null };
+    getArtistLetters.mockResolvedValue({ data: ['A', 'B'] });
+    getArtists.mockResolvedValue({ data: { content: [], totalElements: 0 } });
+  });
+
+  it('loads the most popular songs', async () => {
+    getSongs.mockResolvedValue({
+      data: { content: [{ ...song, body: 'long' }], totalElements: 9 },
+    });
+    expect(await run('songListTop')).toBe(true);
+    const state = pinia.state.value.songListStore;
+    expect(state.section).toBe('songListTop');
+    expect(state.songs[0]).not.toHaveProperty('body');
+    expect(viewStore.title).toContain('pages.songListTop.pageTitle');
+  });
+
+  it('loads the artists of the letter A by default', async () => {
+    await run('akordiArtistList');
+    expect(getArtists).toHaveBeenCalledWith(expect.objectContaining({ letter: 'a' }));
+    expect(pinia.state.value.artistListStore.letters).toEqual(['a', 'b']);
+    expect(ssrContext.redirect).toBeNull();
+  });
+
+  it('sends the old empty /find/0 to the catalogue, but not when it has artists', async () => {
+    await run('akordiArtistLetter', { letter: '0' });
+    expect(ssrContext.redirect).toBe(CATALOGUE);
+
+    ssrContext.redirect = null;
+    getArtists.mockResolvedValue({
+      data: { content: [{ id: 1, title: '091', url: '/band/1-091' }], totalElements: 1 },
+    });
+    await run('akordiArtistLetter', { letter: '0' });
+    expect(ssrContext.redirect).toBeNull();
   });
 });

@@ -35,6 +35,17 @@ describe('artist page', () => {
     expect(artistDocumentTitle(artist, tr)).toBe('Raimonds Pauls dziesmas – akordi un vārdi');
   });
 
+  it('uses the plural for a folk song artist instead of "tautasdziesma dziesmas"', () => {
+    const texts = {
+      'pages.artistView.folkSong': 'tautasdziesma',
+      'pages.artistView.folkSongs': 'tautasdziesmas',
+      'pages.songView.titleSuffix': 'akordi un vārdi',
+    };
+    expect(artistDocumentTitle({ title: 'Latviešu tautasdziesma' }, (key) => texts[key])).toBe(
+      'Latviešu tautasdziesmas – akordi un vārdi'
+    );
+  });
+
   it('describes the artist as a MusicGroup with every song listed once', () => {
     const ld = artistJsonLd(artist, songs, popularSongs(songs, 5), 'https://www.akordi.lv');
     expect(ld['@type']).toBe('MusicGroup');

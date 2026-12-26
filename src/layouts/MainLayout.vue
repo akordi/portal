@@ -76,7 +76,7 @@ const nav = computed(() => {
     {
       label: $t('pages.akordiArtistLetter.title'),
       icon: 'users',
-      to: { name: 'akordiArtistLetter', params: { letter: '0' } },
+      to: { name: 'akordiArtistList' },
     },
     {
       label: $t('pages.tagList.title'),
@@ -195,6 +195,7 @@ const showBackButton = computed(() => breadcrumbs.value.length > 0);
 const selectedNavItems = computed(() => {
   const ret = {};
   ret[router.currentRoute.value.name] = true;
+  if (route.name === 'akordiArtistLetter') ret.akordiArtistList = true;
   if (route.meta?.breadcrumbs) {
     route.meta?.breadcrumbs.forEach((item) => {
       ret[item.to?.name] = true;

@@ -10,6 +10,8 @@ export const TRANSFERRED_STORES = [
   'dashboardStore',
   'tagStore',
   'artistStore',
+  'songListStore',
+  'artistListStore',
 ];
 
 export function pickTransferredState(piniaState) {

@@ -3,11 +3,19 @@ import { withTitleSuffix } from '@/utils/songPage';
 /** How many of the artist's most-visited songs lead the page. */
 export const POPULAR_COUNT = 4;
 
+/**
+ * "Raimonds Pauls dziesmas". Folk songs are catalogued under an artist named
+ * "Latviešu tautasdziesma", which only needs its plural: "… tautasdziesmas".
+ */
+function artistSongsTitle(artist, t) {
+  const folkSong = t('pages.artistView.folkSong');
+  return artist.title.toLowerCase().endsWith(folkSong)
+    ? artist.title.slice(0, -folkSong.length) + t('pages.artistView.folkSongs')
+    : t('pages.artistView.pageTitle', { artist: artist.title });
+}
+
 export function artistDocumentTitle(artist, t) {
-  return withTitleSuffix(
-    t('pages.artistView.pageTitle', { artist: artist.title }),
-    t('pages.songView.titleSuffix')
-  );
+  return withTitleSuffix(artistSongsTitle(artist, t), t('pages.songView.titleSuffix'));
 }
 
 /**
