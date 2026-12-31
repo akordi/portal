@@ -6,7 +6,7 @@ export default () => {
   // No window when rendered on the server.
   const { publicUrl = '', authUrl = '' } = globalThis.window?.config ?? {};
   // The address of Kratos is configured with or without the closing slash.
-  const auth = authUrl.replace(/\/*$/, '/');
+  const auth = authUrl.endsWith('/') ? authUrl : `${authUrl}/`;
   const returnTo = (path = '') => encodeURIComponent(`${publicUrl}${path}`);
 
   return {

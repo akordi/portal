@@ -16,11 +16,11 @@ const CALLS = {
 };
 const PUSH = { success: 'pushSuccess', info: 'pushInfo', warning: 'pushWarning' };
 // Kratos answers of a flow that is gone: start a new one instead of an error page.
-const GONE = [403, 404, 410];
+const GONE = new Set([403, 404, 410]);
 // Flows that end at the sign-in once their challenge is passed.
-const ENDS_AT_SIGN_IN = ['recovery', 'verification'];
+const ENDS_AT_SIGN_IN = new Set(['recovery', 'verification']);
 // Sign-in providers that have an icon of their own.
-const BRANDS = ['google'];
+const BRANDS = new Set(['google']);
 
 /**
  * One Kratos self-service flow: loads it, exposes its nodes, sends it back.
@@ -37,7 +37,7 @@ export default function useKratosFlow(type, texts) {
   const { authUrl = '' } = globalThis.window?.config ?? {};
   const ory = new FrontendApi(
     new Configuration({
-      basePath: authUrl.replace(/\/+$/, ''),
+      basePath: authUrl.endsWith('/') ? authUrl.slice(0, -1) : authUrl,
       // Ensures we send cookies in the CORS requests.
       baseOptions: { withCredentials: true },
     })
@@ -65,7 +65,7 @@ export default function useKratosFlow(type, texts) {
       name: t(`${texts}.options.${id}.name`),
       description: t(`${texts}.options.${id}.description`),
       clickable: true,
-      ...(BRANDS.includes(id) ? { iconSet: 'brand', icon: id } : { icon: 'next' }),
+      ...(BRANDS.has(id) ? { iconSet: 'brand', icon: id } : { icon: 'next' }),
     }))
   );
 
@@ -75,18 +75,18 @@ export default function useKratosFlow(type, texts) {
       if (!id) await router.replace({ query: { ...route.query, flow: data.id } });
       flow.value = data;
       data.ui.messages?.forEach((m) => notify[PUSH[m.type] ?? 'pushError'](text(m)));
-      if (ENDS_AT_SIGN_IN.includes(type) && data.state === 'passed_challenge') {
-        router.replace({ name: 'signin' });
+      if (ENDS_AT_SIGN_IN.has(type) && data.state === 'passed_challenge') {
+        await router.replace({ name: 'signin' });
         return;
       }
       loading.value = false;
     } catch (err) {
-      if (id && GONE.includes(err.response?.status)) {
+      if (id && GONE.has(err.response?.status)) {
         await load(null);
       } else if (err.response?.data?.error?.id === 'session_already_available') {
-        router.replace({ name: 'dashboard' });
+        await router.replace({ name: 'dashboard' });
       } else {
-        router.replace({ name: 'error' });
+        await router.replace({ name: 'error' });
       }
     }
   }
@@ -107,13 +107,13 @@ export default function useKratosFlow(type, texts) {
     form.submit();
   }
 
-  onMounted(() => {
+  onMounted(async () => {
     // Signed-out visitors see these pages without the menu.
     const view = useViewStore();
     view.showBack();
     if (useAuthStore().isAuthorized) view.showNavBar();
     else view.hideNavBar();
-    load();
+    await load();
   });
 
   return { loading, busy, node, nodes, value, invalid, providers, submit };
