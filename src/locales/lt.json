@@ -703,6 +703,10 @@
             },
             "songbooks": {
                 "description": "Turite {count} dainų knygas"
+            },
+            "connectedApps": {
+                "label": "Prijungtos AI programėlės",
+                "link": "Tvarkyti Claude, ChatGPT ir Gemini ryšius"
             }
         },
         "users": {

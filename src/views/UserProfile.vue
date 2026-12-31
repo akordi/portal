@@ -112,6 +112,16 @@ onMounted(() => {
           @update:model-value="selectInstrument"
         />
       </LxRow>
+
+      <div class="lx-divider"></div>
+
+      <LxRow :label="$t('pages.userProfile.connectedApps.label')">
+        <p class="lx-data">
+          <a href="https://mcp.akordi.lv/account" target="_blank" rel="noopener noreferrer">
+            {{ $t('pages.userProfile.connectedApps.link') }}
+          </a>
+        </p>
+      </LxRow>
     </LxForm>
   </LxLoaderView>
 </template>

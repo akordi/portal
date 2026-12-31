@@ -703,6 +703,10 @@
             },
             "songbooks": {
                 "description": "Tienes {count} cancioneros"
+            },
+            "connectedApps": {
+                "label": "Aplicaciones de IA conectadas",
+                "link": "Administrar conexiones de Claude, ChatGPT y Gemini"
             }
         },
         "users": {
