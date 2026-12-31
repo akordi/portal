@@ -107,6 +107,19 @@ describe('fetchSession asked twice at once', () => {
   });
 });
 
+describe('fetchSession after a failed request', () => {
+  it('asks again', async () => {
+    request.get
+      .mockRejectedValueOnce(unauthorized)
+      .mockResolvedValue({ status: 200, data: whoami });
+
+    await expect(store.fetchSession()).rejects.toBe(unauthorized);
+    await store.fetchSession();
+
+    expect(store.isAuthorized).toBe(true);
+  });
+});
+
 describe('setSession', () => {
   it('signs in from the answer the server got from Kratos, without a request', () => {
     store.setSession(whoami);

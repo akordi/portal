@@ -5,43 +5,32 @@ import { lxFlowUtils } from '@akordi/lx-ui';
 import useViewStore from '@/stores/useViewStore';
 import shouldResetView from '@/router/viewReset';
 
-export default (router, { ssr = false, afterMount } = {}) => {
-  let asking = null;
+export default (router, { ssr = false } = {}) => {
   // Return-based guard: since lx-ui 2.3 the flow utils no longer take or call
   // a `next` callback — the guard's return value resolves the navigation
   // (true to continue, a route location to redirect).
   router.beforeEach(async (to, from) => {
-    if (await isReloadingForNewVersion(to, from)) return false;
-
+    // Before the first await: after it the stores of another request could be
+    // the active ones on the server.
     const appStore = useAppStore();
     const authStore = useAuthStore();
+
+    if (await isReloadingForNewVersion(to, from)) return false;
 
     appStore.showError = false;
     appStore.error = '';
 
-    // Who is signed in is asked once, on the first page. The server has asked
-    // Kratos with the visitor's cookie before the navigation (ssr/session.js)
-    // and its answer comes to the browser with the page, so the browser asks
-    // only when that is missing. The server itself never asks from here.
-    const isPublic = to.matched.some((record) => record.meta.anonymous);
-    if (authStore.session.st === null && !asking && !ssr) {
-      // A page that is being hydrated is public; a protected one cannot wait
-      // for the mount, because the mount waits for this navigation.
-      asking = Promise.resolve(isPublic ? afterMount : undefined)
-        .then(() => authStore.fetchSession())
-        .catch(() => {
-          // proceed as signed out
-        })
-        .finally(() => {
-          asking = null;
-        });
-    }
-
-    // Public pages do not wait for the answer: they follow the store.
-    if (isPublic) {
+    // Public pages do not wait for who is signed in: they follow the store,
+    // which main.js fills (from the server's answer, or by asking Kratos).
+    if (to.matched.some((record) => record.meta.anonymous)) {
       return true;
     }
-    await asking;
+    // Server-rendered pages are public, so only the browser gets here.
+    if (authStore.session.st === null && !ssr) {
+      await authStore.fetchSession().catch(() => {
+        // proceed as signed out
+      });
+    }
     if (authStore.isAuthorized) {
       return true;
     }

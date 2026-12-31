@@ -41,15 +41,7 @@ export default function createAppInstance(config, { ssr = false, hydrate = false
   app.provide('appConfig', config);
 
   const router = createAppRouter({ base: routerBaseFor(config), ssr });
-  // Markup the server rendered as signed out is first hydrated as signed out:
-  // the browser asks who is signed in only once main.js says the page is up.
-  let mounted = () => {};
-  const afterMount = hydrate
-    ? new Promise((resolve) => {
-        mounted = resolve;
-      })
-    : undefined;
-  events(router, { ssr, afterMount });
+  events(router, { ssr });
   app.use(router);
 
   // config.defaultLanguage comes from server.mjs's readConfig() on the server
@@ -89,5 +81,5 @@ export default function createAppInstance(config, { ssr = false, hydrate = false
   const head = createHead();
   app.use(head);
 
-  return { app, router, i18n, head, pinia, mounted };
+  return { app, router, i18n, head, pinia };
 }

@@ -1,4 +1,5 @@
 import createAppInstance from '@/createApp';
+import useAuthStore from '@/stores/useAuthStore';
 import { lxPreloaded } from '@akordi/lx-ui';
 import whenLoaded from '@/utils/asyncComponent';
 
@@ -60,7 +61,7 @@ import '@/assets/lx-pt-akordi.css';
 // eslint-disable-next-line no-underscore-dangle -- conventional SSR state global
 const initialState = window.__INITIAL_STATE__;
 
-const { app, router, pinia, mounted } = createAppInstance(window.config, {
+const { app, router, pinia } = createAppInstance(window.config, {
   ssr: false,
   hydrate: Boolean(initialState),
 });
@@ -73,6 +74,19 @@ if (initialState) {
   });
 }
 
+// Asked once, unless the server already did (its answer came with the state).
+// Markup the server rendered as signed out must first be hydrated as signed
+// out, so a hydrated page asks only after the mount.
+const authStore = useAuthStore(pinia);
+function askWhoIsSignedIn() {
+  if (authStore.session.st === null) {
+    authStore.fetchSession().catch(() => {
+      // signed out
+    });
+  }
+}
+if (!initialState) askWhoIsSignedIn();
+
 // lx-ui components are lazy chunks, and one not yet loaded when the page
 // hydrates is re-created, shifting the layout. Routes name the ones their
 // server-rendered markup needs in meta.hydrationPreload.
@@ -81,4 +95,4 @@ Promise.all([router.isReady(), lxPreloaded()])
   .then(() => app.mount('#app'))
   // eslint-disable-next-line no-console
   .catch((err) => console.error('Initial navigation failed:', err))
-  .finally(mounted);
+  .finally(askWhoIsSignedIn);

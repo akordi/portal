@@ -75,7 +75,7 @@ async function open({ query = '?flow=f1', answer = flowOf('f1') } = {}) {
   const page = { render: () => null };
   router = createRouter({
     history: createMemoryHistory(),
-    routes: ['signin', 'error', 'dashboard'].map((name) => ({
+    routes: ['signin', 'signinError', 'dashboard'].map((name) => ({
       path: `/${name}`,
       name,
       component: page,
@@ -132,10 +132,23 @@ describe('loading the flow', () => {
     expect(here().fullPath).toBe('/signin?flow=f2');
   });
 
+  it('starts the new flow for where the gone one was bound', async () => {
+    const gone = { error: { details: { return_to: 'https://admin.test/auth-done' } } };
+    await open({ answer: refused({ status: 410, data: gone }) });
+    expect(start).toHaveBeenCalledExactlyOnceWith({ returnTo: 'https://admin.test/auth-done' });
+  });
+
+  it('gives up when the new flow cannot be started either', async () => {
+    start.mockReturnValue(refused({ status: 410 }));
+    await open({ answer: refused({ status: 410 }) });
+    expect(start).toHaveBeenCalledOnce();
+    expect(here().name).toBe('signinError');
+  });
+
   it('leads to the error page on any other failure', async () => {
     await open({ answer: refused({ status: 500 }) });
     expect(start).not.toHaveBeenCalled();
-    expect(here().name).toBe('error');
+    expect(here().name).toBe('signinError');
   });
 
   it('leads a signed-in visitor to the dashboard', async () => {
@@ -210,6 +223,22 @@ describe('what is sent to Kratos', () => {
     await open();
     await wrapper.find('#password').trigger('keyup.enter');
     expect(submitted).toHaveLength(1);
+  });
+
+  it('sends once when Enter is pressed again while sending', async () => {
+    await open();
+    await wrapper.find('#password').trigger('keyup.enter');
+    await wrapper.find('#password').trigger('keyup.enter');
+    expect(submitted).toHaveLength(1);
+  });
+
+  it('offers only the providers when Kratos has no password sign-in', async () => {
+    await open({
+      answer: flowOf('f1', [csrf, node('oidc', 'provider', 'google', { type: 'submit' })]),
+    });
+    expect(wrapper.find('#signin-form').exists()).toBe(false);
+    await wrapper.find('#google').trigger('click');
+    expect(submitted).toEqual([{ provider: 'google', csrf_token: 'csrf-1' }]);
   });
 
   it('sends the chosen provider', async () => {

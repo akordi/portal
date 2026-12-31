@@ -1,4 +1,3 @@
-import { flushPromises } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createMemoryHistory, createRouter } from 'vue-router';
 
@@ -85,39 +84,11 @@ describe('router guard', () => {
     expect(router.currentRoute.value.name).toBe('private');
   });
 
-  it('opens a public route without waiting for the answer', async () => {
-    let answer;
-    authStore.fetchSession.mockReturnValue(
-      new Promise((resolve) => {
-        answer = resolve;
-      })
-    );
-
+  it('opens a public route without asking who is signed in', async () => {
     await router.push('/public');
 
     expect(router.currentRoute.value.name).toBe('public');
-    expect(authStore.fetchSession).toHaveBeenCalledOnce();
-    answer();
-  });
-
-  it('asks once when the visitor moves on before the answer has come', async () => {
-    let answer;
-    authStore.fetchSession.mockReturnValue(
-      new Promise((resolve) => {
-        answer = resolve;
-      })
-    );
-
-    await router.push('/public');
-    const opening = router.push('/private');
-    await flushPromises();
-    expect(router.currentRoute.value.name).toBe('public');
-    Object.assign(authStore, { isAuthorized: true, session: { st: 'authorized' } });
-    answer();
-    await opening;
-
-    expect(authStore.fetchSession).toHaveBeenCalledOnce();
-    expect(router.currentRoute.value.name).toBe('private');
+    expect(authStore.fetchSession).not.toHaveBeenCalled();
   });
 
   it('does not fetch a session whose state is already known', async () => {
@@ -129,39 +100,20 @@ describe('router guard', () => {
     expect(router.currentRoute.value.name).toBe('notAuthorized');
   });
 
-  it('asks only after the server-rendered page has been hydrated', async () => {
-    let mounted;
-    const hydrating = createRouter({
-      history: createMemoryHistory(),
-      routes: [{ path: '/public', name: 'public', component: stub, meta: { anonymous: true } }],
-    });
-    events(hydrating, {
-      afterMount: new Promise((resolve) => {
-        mounted = resolve;
-      }),
-    });
-
-    await hydrating.push('/public');
-    await flushPromises();
-    expect(hydrating.currentRoute.value.name).toBe('public');
-    expect(authStore.fetchSession).not.toHaveBeenCalled();
-
-    mounted();
-    await flushPromises();
-    expect(authStore.fetchSession).toHaveBeenCalledOnce();
-  });
-
   it('does not ask for the session while rendering on the server', async () => {
     const onServer = createRouter({
       history: createMemoryHistory(),
-      routes: [{ path: '/public', name: 'public', component: stub, meta: { anonymous: true } }],
+      routes: [
+        { path: '/private', name: 'private', component: stub },
+        { path: '/401', name: 'notAuthorized', component: stub, meta: { anonymous: true } },
+      ],
     });
     events(onServer, { ssr: true });
 
-    await onServer.push('/public');
+    await onServer.push('/private');
 
     expect(authStore.fetchSession).not.toHaveBeenCalled();
-    expect(onServer.currentRoute.value.name).toBe('public');
+    expect(onServer.currentRoute.value.name).toBe('notAuthorized');
   });
 
   it('stops before the session check while reloading for a new version', async () => {

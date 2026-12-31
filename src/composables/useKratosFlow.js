@@ -60,39 +60,46 @@ export default function useKratosFlow(type, texts) {
   };
   /** The sign-in providers of the flow, as items of a list. */
   const providers = computed(() =>
-    nodes('oidc').map(({ attributes: { value: id } }) => ({
-      id,
-      name: t(`${texts}.options.${id}.name`),
-      description: t(`${texts}.options.${id}.description`),
-      clickable: true,
-      ...(BRANDS.has(id) ? { iconSet: 'brand', icon: id } : { icon: 'next' }),
-    }))
+    nodes('oidc')
+      .filter((n) => n.attributes.name === 'provider')
+      .map(({ attributes: { value: id } }) => ({
+        id,
+        name: t(`${texts}.options.${id}.name`),
+        description: t(`${texts}.options.${id}.description`),
+        clickable: true,
+        ...(BRANDS.has(id) ? { iconSet: 'brand', icon: id } : { icon: 'next' }),
+      }))
   );
 
-  async function load(id = route.query.flow) {
+  async function load(id = route.query.flow, returnTo = undefined) {
+    let data;
     try {
-      const { data } = id ? await ory[read]({ id }) : await ory[start]();
-      if (!id) await router.replace({ query: { ...route.query, flow: data.id } });
-      flow.value = data;
-      data.ui.messages?.forEach((m) => notify[PUSH[m.type] ?? 'pushError'](text(m)));
-      if (ENDS_AT_SIGN_IN.has(type) && data.state === 'passed_challenge') {
-        await router.replace({ name: 'signin' });
-        return;
-      }
-      loading.value = false;
+      ({ data } = id ? await ory[read]({ id }) : await ory[start]({ returnTo }));
     } catch (err) {
-      if (id && GONE.has(err.response?.status)) {
-        await load(null);
-      } else if (err.response?.data?.error?.id === 'session_already_available') {
+      const { status, data: answer } = err.response ?? {};
+      if (id && GONE.has(status)) {
+        // A new flow, bound for where the gone one was.
+        await load(null, answer?.error?.details?.return_to);
+      } else if (answer?.error?.id === 'session_already_available') {
         await router.replace({ name: 'dashboard' });
       } else {
-        await router.replace({ name: 'error' });
+        await router.replace({ name: 'signinError' });
       }
+      return;
     }
+    if (!id) await router.replace({ query: { ...route.query, flow: data.id } });
+    flow.value = data;
+    data.ui.messages?.forEach((m) => notify[PUSH[m.type] ?? 'pushError'](text(m)));
+    if (ENDS_AT_SIGN_IN.has(type) && data.state === 'passed_challenge') {
+      await router.replace({ name: 'signin' });
+      return;
+    }
+    loading.value = false;
   }
 
   /** Sends the fields to Kratos as a plain form, so that Kratos answers with a redirect. */
   function submit(fields) {
+    if (busy.value) return;
     busy.value = true;
     const form = document.createElement('form');
     form.method = flow.value.ui.method;
@@ -112,7 +119,8 @@ export default function useKratosFlow(type, texts) {
     const auth = useAuthStore();
     view.showBack();
     // Signed-out visitors see these pages without the menu. Who is signed in may
-    // become known only after the page has opened.
+    // become known only after the page has opened. Created before the first
+    // await, so that it ends with the view.
     watch(
       () => auth.isAuthorized,
       (signedIn) => {
