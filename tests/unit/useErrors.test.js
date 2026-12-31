@@ -1,8 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
-
-vi.mock('@/stores/useAppStore', () => ({ default: vi.fn() }));
-vi.mock('@/stores/useAuthStore', () => ({ default: vi.fn() }));
-vi.mock('@/stores/useNotifyStore', () => ({ default: vi.fn() }));
+import { describe, expect, it } from 'vitest';
 
 import useErrors from '@/hooks/useErrors';
 
