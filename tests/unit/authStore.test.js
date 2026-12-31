@@ -61,8 +61,8 @@ describe('fetchSession', () => {
   it('signs in and fills the session from the identity', async () => {
     await signIn();
 
-    expect(http).toHaveBeenCalledWith('https://id.test');
-    expect(request.get).toHaveBeenCalledWith('/sessions/whoami');
+    expect(http).toHaveBeenCalledWith('https://id.test/');
+    expect(request.get).toHaveBeenCalledWith('sessions/whoami');
     expect(store.isAuthorized).toBe(true);
     expect(store.isAuthenticated()).toBe(true);
     expect(store.fullName).toBe('Anna Singer');
@@ -130,7 +130,7 @@ describe('logout', () => {
     await store.logout('sessionEnded');
 
     expect(request.get).toHaveBeenLastCalledWith(
-      'self-service/logout/browser?return_to=https://portal.test/sessionEnded'
+      `self-service/logout/browser?return_to=${encodeURIComponent('https://portal.test/sessionEnded')}`
     );
     expect(store.isAuthorized).toBe(false);
     expect(await store.getReturnPath()).toBeNull();

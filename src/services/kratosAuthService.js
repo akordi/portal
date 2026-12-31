@@ -3,15 +3,19 @@ import http from '@/services/http';
 const serviceUrl = '/api/v2/';
 
 export default () => {
-  const { publicUrl, authUrl } = typeof window !== 'undefined' ? window.config : {};
+  // No window when rendered on the server.
+  const { publicUrl = '', authUrl = '' } = globalThis.window?.config ?? {};
+  // The address of Kratos is configured with or without the closing slash.
+  const auth = authUrl.replace(/\/*$/, '/');
+  const returnTo = (path = '') => encodeURIComponent(`${publicUrl}${path}`);
 
   return {
     authorize() {
-      window.location.href = `${authUrl}/self-service/login/browser?return_to=${publicUrl}auth-done`;
+      window.location.href = `${auth}self-service/login/browser?return_to=${returnTo('auth-done')}`;
     },
 
     session() {
-      return http(authUrl).get('/sessions/whoami');
+      return http(auth).get('sessions/whoami');
     },
 
     extendSession() {
@@ -19,9 +23,7 @@ export default () => {
     },
 
     logout(routePath) {
-      return http(authUrl).get(
-        `self-service/logout/browser?return_to=${publicUrl}${routePath ?? ''}`
-      );
+      return http(auth).get(`self-service/logout/browser?return_to=${returnTo(routePath)}`);
     },
   };
 };

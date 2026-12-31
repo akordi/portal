@@ -25,7 +25,8 @@ export default defineStore('authStore', () => {
   );
   const session = ref({ ...initState });
 
-  const isAuthorized = computed(() => Boolean(session.value.st !== 'none' && session.value.st));
+  // `st` is null until the session is first requested, then 'authorized' or 'none'.
+  const isAuthorized = computed(() => session.value.st === 'authorized');
   const fullName = computed(() => `${session.value.given_name} ${session.value.family_name}`);
   const showSessionEndCountdown = computed(
     () =>

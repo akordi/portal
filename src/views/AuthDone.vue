@@ -47,19 +47,23 @@ onMounted(async () => {
     appStore.setError(err.title); // ToDo: use description too when error page is ready
     return;
   }
-  await authStore.fetchSession();
-  if (authStore.session.st) {
-    if (authStore.isAuthorized) {
-      const returnPath = await authStore.getReturnPath();
-      if (returnPath && returnPath !== '') {
-        await authStore.clearReturnPath();
-        router.push({ path: returnPath });
-      } else {
-        router.push({ name: 'dashboard' });
-      }
-    } else {
-      notificationStore.pushError(translate.t('lx.shell.notifications.unknownState'));
-    }
+  try {
+    await authStore.fetchSession();
+  } catch (err) {
+    // Back from Kratos without a session: do not leave the visitor on the loader.
+    router.replace({ name: 'signinError' });
+    return;
+  }
+  if (!authStore.isAuthorized) {
+    notificationStore.pushError(translate.t('lx.shell.notifications.unknownState'));
+    return;
+  }
+  const returnPath = await authStore.getReturnPath();
+  if (returnPath) {
+    await authStore.clearReturnPath();
+    router.push(returnPath);
+  } else {
+    router.push({ name: 'dashboard' });
   }
 });
 </script>

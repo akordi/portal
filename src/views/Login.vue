@@ -1,10 +1,8 @@
 <script setup>
+import authService from '@/services/kratosAuthService';
 import { onMounted } from 'vue';
 
-onMounted(() => {
-  const { authUrl, publicUrl } = window.config;
-  window.location.href = `${authUrl}/self-service/login/browser?return_to=${publicUrl}auth-done`;
-});
+onMounted(() => authService().authorize());
 </script>
 
 <template>

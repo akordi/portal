@@ -31,7 +31,7 @@ export default (router) => {
       return true;
     }
     return {
-      query: to.path === '/' ? {} : { returnPath: to.path },
+      query: to.path === '/' ? {} : { returnPath: to.fullPath },
       replace: true,
       name: 'notAuthorized',
     };

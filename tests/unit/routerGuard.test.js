@@ -54,7 +54,7 @@ describe('router guard', () => {
       await router.push(`/${name}?q=1`);
 
       expect(router.currentRoute.value.name).toBe('notAuthorized');
-      expect(router.currentRoute.value.query).toEqual({ returnPath: `/${name}` });
+      expect(router.currentRoute.value.query).toEqual({ returnPath: `/${name}?q=1` });
     }
   );
 
