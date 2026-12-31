@@ -1,4 +1,3 @@
-import useRights from '@/hooks/useRights';
 import { isReloadingForNewVersion } from '@/hooks/useVersionCheck';
 import useAppStore from '@/stores/useAppStore';
 import useAuthStore from '@/stores/useAuthStore';
@@ -14,8 +13,6 @@ export default (router) => {
     if (await isReloadingForNewVersion(to, from)) return false;
 
     const appStore = useAppStore();
-    const rights = useRights();
-
     const authStore = useAuthStore();
 
     appStore.showError = false;
@@ -30,31 +27,13 @@ export default (router) => {
     }
 
     const allowAnonymous = to.matched.some((record) => record.meta.anonymous);
-    if (allowAnonymous || to.name === 'dashboard') {
-      return true;
-    }
-
-    const isAuthenticated = await authStore.isAuthenticated();
-    if (!isAuthenticated) {
-      const query = to.path === '/' ? {} : { returnPath: to.path };
-      return {
-        query,
-        replace: true,
-        name: 'notAuthorized',
-      };
-    }
-
-    const withPermission = to.matched.filter((r) => !r.meta.access || r.meta.access(rights));
-    const hasPermissionInternal =
-      withPermission.length === 0 ||
-      withPermission.some((record) => !record.meta.access || record.meta.access(rights));
-    if (isAuthenticated && hasPermissionInternal) {
+    if (allowAnonymous || authStore.isAuthenticated()) {
       return true;
     }
     return {
-      query: { returnPath: to.path },
+      query: to.path === '/' ? {} : { returnPath: to.path },
       replace: true,
-      name: 'error',
+      name: 'notAuthorized',
     };
     // Not using lxFlowUtils.beforeEach — there is no scope system here. It
     // would need `from` back in the signature:
