@@ -35,20 +35,19 @@ export default async function readSession({ cookie, config, request = fetch }) {
   if (!value) {
     return null;
   }
+  const whoami = `${kratos.endsWith('/') ? kratos.slice(0, -1) : kratos}/sessions/whoami`;
   try {
-    const response = await request(
-      `${kratos.endsWith('/') ? kratos : `${kratos}/`}sessions/whoami`,
-      {
-        // Only the session cookie: the visitor's other cookies are not Kratos's business.
-        headers: { Accept: 'application/json', Cookie: `${name}=${value}` },
-        signal: AbortSignal.timeout(TIMEOUT_MS),
-      }
-    );
+    const response = await request(whoami, {
+      // Only the session cookie: the visitor's other cookies are not Kratos's business.
+      headers: { Accept: 'application/json', Cookie: `${name}=${value}` },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
     if (response.ok) {
       return await response.json();
     }
     return SIGNED_OUT.has(response.status) ? null : undefined;
   } catch (err) {
+    // Kratos out of reach or too slow: not known, the browser will ask.
     return undefined;
   }
 }

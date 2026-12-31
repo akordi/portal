@@ -709,8 +709,8 @@ if (prefetchedSong) {
 // Who is signed in may become known only after the song is on the screen.
 watch(
   () => authStore.isAuthorized,
-  (signedIn) => {
-    if (signedIn) restoreTransposePreference();
+  async (signedIn) => {
+    if (signedIn) await restoreTransposePreference();
   }
 );
 

@@ -101,8 +101,8 @@ onMounted(async () => {
   // Who is signed in may become known only after the page has opened.
   watch(
     () => authStore.isAuthorized,
-    (signedIn) => {
-      if (signedIn) loadMyRating();
+    async (signedIn) => {
+      if (signedIn) await loadMyRating();
     },
     { immediate: true }
   );
