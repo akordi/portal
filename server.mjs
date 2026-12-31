@@ -251,12 +251,26 @@ function respondWithShell(res, statusCode = 200) {
 }
 
 const apiProxy = httpProxy.createProxyServer({ changeOrigin: true });
+apiProxy.on('proxyReq', (proxyReq, req) => {
+  // Preserve the external origin so portal-api builds accurate OAuth discovery
+  // URLs even though changeOrigin rewrites the Host header to the upstream.
+  const fwdHost = req.headers['x-forwarded-host']?.split(',')[0].trim() || req.headers.host;
+  const fwdProto = req.headers['x-forwarded-proto']?.split(',')[0].trim() || 'http';
+  if (fwdHost) proxyReq.setHeader('X-Forwarded-Host', fwdHost);
+  if (fwdProto) proxyReq.setHeader('X-Forwarded-Proto', fwdProto);
+});
 apiProxy.on('error', (err, req, res) => {
   // eslint-disable-next-line no-console
   console.error(`API proxy error for ${req.url}:`, err);
   if (!res.headersSent) res.writeHead(502, { 'Content-Type': 'text/plain' });
   res.end('Bad Gateway');
 });
+
+const WELL_KNOWN_REWRITES = {
+  '/.well-known/oauth-protected-resource': '/api/v2/user-oauth/protected-resource',
+  '/.well-known/oauth-protected-resource/api/v2/mcp': '/api/v2/user-oauth/protected-resource',
+  '/.well-known/oauth-authorization-server': '/api/v2/user-oauth/authorization-server',
+};
 
 function proxyTargetFor(path) {
   if (path.startsWith('/api/v2/admin')) return process.env.API_V2_ADMIN_URL;
@@ -291,6 +305,11 @@ const server = createServer(async (req, res) => {
   if (path === '/sitemap.xml') {
     // eslint-disable-next-line no-param-reassign -- http-proxy forwards req.url as-is
     req.url = '/api/v2/sitemap.xml';
+  }
+
+  if (Object.hasOwn(WELL_KNOWN_REWRITES, path)) {
+    // eslint-disable-next-line no-param-reassign -- exact-match rewrite avoids appending suffix
+    req.url = WELL_KNOWN_REWRITES[path];
   }
 
   const target = proxyTargetFor(req.url.split('?')[0]);

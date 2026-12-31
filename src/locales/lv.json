@@ -703,6 +703,10 @@
             },
             "songbooks": {
                 "description": "Tev ir {count} dziesmu grāmatas"
+            },
+            "connectedApps": {
+                "label": "Pievienotās AI lietotnes",
+                "link": "Pārvaldīt Claude, ChatGPT un Gemini savienojumus"
             }
         },
         "users": {

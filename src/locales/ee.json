@@ -703,6 +703,10 @@
             },
             "songbooks": {
                 "description": "Teil on {count} lauluraamatut"
+            },
+            "connectedApps": {
+                "label": "Ühendatud AI-rakendused",
+                "link": "Halda Claude, ChatGPT ja Gemini ühendusi"
             }
         },
         "users": {
