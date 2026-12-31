@@ -12,6 +12,10 @@ export const TRANSFERRED_STORES = [
   'artistStore',
   'songListStore',
   'artistListStore',
+  // Who is signed in, when the server asked Kratos (see session.js). The store
+  // keeps its return path in sessionStorage outside its state, so that stays
+  // the visitor's own.
+  'authStore',
 ];
 
 export function pickTransferredState(piniaState) {

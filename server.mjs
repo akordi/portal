@@ -90,6 +90,12 @@ function readConfig() {
   return {
     publicUrl: process.env.PUBLIC_URL || '/',
     authUrl: process.env.AUTH_URL || '',
+    // Server only (see src/ssr/session.js): the name of the Kratos session
+    // cookie switches on asking Kratos for the visitor's session during the
+    // render, and AUTH_INTERNAL_URL is where to ask when Kratos is reachable
+    // on the internal network (AUTH_URL otherwise).
+    sessionCookieName: process.env.SESSION_COOKIE_NAME || '',
+    authInternalUrl: process.env.AUTH_INTERNAL_URL || '',
     authEnabled: process.env.AUTH_ENABLED === 'true',
     environment: process.env.ENVIRONMENT || 'production',
     defaultLanguage: process.env.DEFAULT_LANGUAGE || 'lv',
@@ -198,10 +204,10 @@ function mergeHtmlAttrs(templateAttrs, headAttrs) {
 // Besides the markup, the SSR entry reports the HTTP outcome the rendered
 // view asked for (see src/entry-server.js): `status` to write, or a
 // router path to 301 to instead (a song requested under a wrong slug).
-async function renderPage(url) {
+async function renderPage(url, cookie) {
   const template = stripStaticHeadTags(readTemplate());
   const config = readConfig();
-  const { html, head, state, modules, status, redirect } = await render(url, config);
+  const { html, head, state, modules, status, redirect } = await render(url, config, { cookie });
   const { headTags, htmlAttrs, bodyAttrs, bodyTagsOpen, bodyTags } = await renderHeadToString(head);
   // `state` is already escaped for an inline script by entry-server (a "<"
   // in a song's text can't close this element early). A classic script runs
@@ -337,7 +343,7 @@ const server = createServer(async (req, res) => {
       respondWithShell(res, known ? 200 : 404);
       return;
     }
-    const { page, status, redirect } = await renderPage(req.url);
+    const { page, status, redirect } = await renderPage(req.url, req.headers.cookie);
     if (redirect && redirect !== path) {
       res.writeHead(301, { Location: redirectLocation(redirect, req.url) });
       res.end();

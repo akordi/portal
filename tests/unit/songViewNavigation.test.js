@@ -77,7 +77,7 @@ vi.mock('@/services/songbookService', () => ({
 vi.mock('@/stores/useAccountPreferencesStore', () => ({
   default: () => ({ getSongPreferences: mocks.getSongPreferences }),
 }));
-vi.mock('@/stores/useAuthStore', () => ({ default: () => ({ isAuthenticated: () => true }) }));
+vi.mock('@/stores/useAuthStore', () => ({ default: () => ({ isAuthorized: true }) }));
 vi.mock('@/stores/useNotifyStore', () => ({
   default: () => ({ pushError: mocks.pushError, pushSuccess: vi.fn() }),
 }));

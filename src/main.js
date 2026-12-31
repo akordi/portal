@@ -60,7 +60,7 @@ import '@/assets/lx-pt-akordi.css';
 // eslint-disable-next-line no-underscore-dangle -- conventional SSR state global
 const initialState = window.__INITIAL_STATE__;
 
-const { app, router, pinia } = createAppInstance(window.config, {
+const { app, router, pinia, mounted } = createAppInstance(window.config, {
   ssr: false,
   hydrate: Boolean(initialState),
 });
@@ -80,4 +80,5 @@ Promise.all([router.isReady(), lxPreloaded()])
   .then(() => Promise.all((router.currentRoute.value.meta.hydrationPreload || []).map(whenLoaded)))
   .then(() => app.mount('#app'))
   // eslint-disable-next-line no-console
-  .catch((err) => console.error('Initial navigation failed:', err));
+  .catch((err) => console.error('Initial navigation failed:', err))
+  .finally(mounted);

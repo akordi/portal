@@ -1,8 +1,9 @@
+import { flushPromises } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createMemoryHistory, createRouter } from 'vue-router';
 
 const { authStore, appStore, versionCheck } = vi.hoisted(() => ({
-  authStore: { session: {}, isAuthenticated: vi.fn(), fetchSession: vi.fn() },
+  authStore: { session: {}, isAuthorized: false, fetchSession: vi.fn() },
   appStore: {},
   versionCheck: vi.fn(),
 }));
@@ -29,7 +30,8 @@ let router;
 beforeEach(() => {
   vi.resetAllMocks();
   authStore.session = { st: null };
-  authStore.isAuthenticated.mockReturnValue(false);
+  authStore.isAuthorized = false;
+  authStore.fetchSession.mockResolvedValue();
   Object.assign(appStore, { showError: true, error: 'old error' });
   versionCheck.mockResolvedValue(false);
   router = createRouter({
@@ -75,11 +77,46 @@ describe('router guard', () => {
 
   it('opens a private route once the fetched session signs the visitor in', async () => {
     authStore.fetchSession.mockImplementation(async () => {
-      authStore.isAuthenticated.mockReturnValue(true);
+      authStore.isAuthorized = true;
     });
 
     await router.push('/private');
 
+    expect(router.currentRoute.value.name).toBe('private');
+  });
+
+  it('opens a public route without waiting for the answer', async () => {
+    let answer;
+    authStore.fetchSession.mockReturnValue(
+      new Promise((resolve) => {
+        answer = resolve;
+      })
+    );
+
+    await router.push('/public');
+
+    expect(router.currentRoute.value.name).toBe('public');
+    expect(authStore.fetchSession).toHaveBeenCalledOnce();
+    answer();
+  });
+
+  it('asks once when the visitor moves on before the answer has come', async () => {
+    let answer;
+    authStore.fetchSession.mockReturnValue(
+      new Promise((resolve) => {
+        answer = resolve;
+      })
+    );
+
+    await router.push('/public');
+    const opening = router.push('/private');
+    await flushPromises();
+    expect(router.currentRoute.value.name).toBe('public');
+    Object.assign(authStore, { isAuthorized: true, session: { st: 'authorized' } });
+    answer();
+    await opening;
+
+    expect(authStore.fetchSession).toHaveBeenCalledOnce();
     expect(router.currentRoute.value.name).toBe('private');
   });
 
@@ -90,6 +127,41 @@ describe('router guard', () => {
 
     expect(authStore.fetchSession).not.toHaveBeenCalled();
     expect(router.currentRoute.value.name).toBe('notAuthorized');
+  });
+
+  it('asks only after the server-rendered page has been hydrated', async () => {
+    let mounted;
+    const hydrating = createRouter({
+      history: createMemoryHistory(),
+      routes: [{ path: '/public', name: 'public', component: stub, meta: { anonymous: true } }],
+    });
+    events(hydrating, {
+      afterMount: new Promise((resolve) => {
+        mounted = resolve;
+      }),
+    });
+
+    await hydrating.push('/public');
+    await flushPromises();
+    expect(hydrating.currentRoute.value.name).toBe('public');
+    expect(authStore.fetchSession).not.toHaveBeenCalled();
+
+    mounted();
+    await flushPromises();
+    expect(authStore.fetchSession).toHaveBeenCalledOnce();
+  });
+
+  it('does not ask for the session while rendering on the server', async () => {
+    const onServer = createRouter({
+      history: createMemoryHistory(),
+      routes: [{ path: '/public', name: 'public', component: stub, meta: { anonymous: true } }],
+    });
+    events(onServer, { ssr: true });
+
+    await onServer.push('/public');
+
+    expect(authStore.fetchSession).not.toHaveBeenCalled();
+    expect(onServer.currentRoute.value.name).toBe('public');
   });
 
   it('stops before the session check while reloading for a new version', async () => {

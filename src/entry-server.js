@@ -4,12 +4,15 @@ import createAppRouter from '@/router';
 import { setSsrApiBaseUrl } from '@/services/http';
 import { setSsrApiBaseUrl as setSsrApiBaseUrlAnon } from '@/services/httpAnon';
 import prefetchRoute from '@/ssr/prefetch';
+import readSession from '@/ssr/session';
 import { pickTransferredState, serializeState } from '@/ssr/serializeState';
+import useAuthStore from '@/stores/useAuthStore';
 
 /**
  * Renders one request to an HTML string. `config` is the same shape as
  * window.config in the browser, but must be supplied explicitly here since
- * there's no window on the server (see src/createApp.js). config.serviceUrl
+ * there's no window on the server (see src/createApp.js). `cookie` is the
+ * Cookie header of the request, for the session check. config.serviceUrl
  * must be an absolute URL reachable from wherever this runs (e.g.
  * http://localhost:8080) — the relative '/api/' used in the browser only
  * works because nginx proxies it; there's no such resolution in Node.
@@ -28,7 +31,7 @@ import { pickTransferredState, serializeState } from '@/ssr/serializeState';
  *     - `redirect`: a router path (no base, no query) the server should
  *       answer with a 301 to instead of the markup, or null.
  */
-export default async function render(url, config) {
+export default async function render(url, config, { cookie } = {}) {
   setSsrApiBaseUrl(config.serviceUrl);
   setSsrApiBaseUrlAnon(config.serviceUrl);
 
@@ -36,6 +39,13 @@ export default async function render(url, config) {
 
   const ssrContext = { status: 200, redirect: null };
   app.provide('ssrContext', ssrContext);
+
+  // Before the navigation, so that the guard and the layout already know who
+  // is signed in. Unknown stays unknown and the browser asks (see session.js).
+  const session = await readSession({ cookie, config });
+  if (session !== undefined) {
+    useAuthStore(pinia).setSession(session);
+  }
 
   router.push(url);
   await router.isReady();

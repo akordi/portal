@@ -7,10 +7,14 @@ describe('pickTransferredState', () => {
       songStore: { song: { id: 1 } },
       viewStore: { title: 'x' },
       settingsStore: { instrument: 'ukulele' },
-      authStore: { session: {} },
+      authStore: { session: { st: 'authorized' } },
     });
 
-    expect(state).toEqual({ songStore: { song: { id: 1 } }, viewStore: { title: 'x' } });
+    expect(state).toEqual({
+      songStore: { song: { id: 1 } },
+      viewStore: { title: 'x' },
+      authStore: { session: { st: 'authorized' } },
+    });
   });
 
   it('leaves out a transferred store that was never instantiated', () => {

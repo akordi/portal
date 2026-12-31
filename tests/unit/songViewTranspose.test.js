@@ -9,6 +9,10 @@ import { createPinia, setActivePinia } from 'pinia';
 // src/stores/useSongStore with their own akordiService/viewStore mocks, so
 // each starts from an empty module registry to get modules bound to its own.
 vi.hoisted(() => vi.resetModules());
+const authStore = await vi.hoisted(async () => {
+  const { reactive } = await import('vue');
+  return reactive({ isAuthorized: true, login: () => {} });
+});
 
 const {
   getSong,
@@ -25,12 +29,12 @@ const {
   // from rejecting.
   getSongs: vi.fn().mockResolvedValue({ data: { content: [] } }),
   getSongPreferences: vi.fn(),
-    saveSongTransposeOffset: vi.fn(),
-    useHead: vi.fn(),
-    routerReplace: vi.fn(),
-    // Mutable so the SSR-outcome tests below can vary the requested route.
-    routeState: { name: 'akordiSongView', params: { url: '42-song' }, fullPath: '/song/42-song' },
-  }));
+  saveSongTransposeOffset: vi.fn(),
+  useHead: vi.fn(),
+  routerReplace: vi.fn(),
+  // Mutable so the SSR-outcome tests below can vary the requested route.
+  routeState: { name: 'akordiSongView', params: { url: '42-song' }, fullPath: '/song/42-song' },
+}));
 
 vi.mock('@akordi/lx-ui', () => {
   // Slot-rendering stubs — the indicator lives in the form's postHeader slot
@@ -107,9 +111,7 @@ vi.mock('@/services/songbookService', () => ({
 vi.mock('@/stores/useAccountPreferencesStore', () => ({
   default: () => ({ getSongPreferences, saveSongTransposeOffset }),
 }));
-vi.mock('@/stores/useAuthStore', () => ({
-  default: () => ({ isAuthenticated: () => true, login: vi.fn() }),
-}));
+vi.mock('@/stores/useAuthStore', () => ({ default: () => authStore }));
 vi.mock('@/stores/useNotifyStore', () => ({
   default: () => ({ pushError: vi.fn(), pushSuccess: vi.fn(), pushWarning: vi.fn() }),
 }));
@@ -159,9 +161,24 @@ beforeEach(() => {
   viewStore.title = '';
   viewStore.description = '';
   viewStore.goBack = false;
+  authStore.isAuthorized = true;
 });
 
 describe('SongView transposed indicator', () => {
+  it('applies the saved key when the visitor turns out to be signed in after the song is shown', async () => {
+    authStore.isAuthorized = false;
+    const wrapper = await mountView(2);
+    expect(getSongPreferences).not.toHaveBeenCalled();
+    expect(badge(wrapper).exists()).toBe(false);
+
+    authStore.isAuthorized = true;
+    await flushPromises();
+
+    expect(getSongPreferences).toHaveBeenCalledOnce();
+    expect(badge(wrapper).exists()).toBe(true);
+    expect(wrapper.html()).toContain('Bm');
+  });
+
   it('marks a song restored from saved preferences as transposed', async () => {
     const wrapper = await mountView(2);
 

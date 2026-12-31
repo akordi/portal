@@ -5,7 +5,8 @@ import { lxFlowUtils } from '@akordi/lx-ui';
 import useViewStore from '@/stores/useViewStore';
 import shouldResetView from '@/router/viewReset';
 
-export default (router) => {
+export default (router, { ssr = false, afterMount } = {}) => {
+  let asking = null;
   // Return-based guard: since lx-ui 2.3 the flow utils no longer take or call
   // a `next` callback — the guard's return value resolves the navigation
   // (true to continue, a route location to redirect).
@@ -18,16 +19,30 @@ export default (router) => {
     appStore.showError = false;
     appStore.error = '';
 
-    try {
-      if (authStore.session.st === null) {
-        await authStore.fetchSession();
-      }
-    } catch (err) {
-      // proceed as unauthorized
+    // Who is signed in is asked once, on the first page. The server has asked
+    // Kratos with the visitor's cookie before the navigation (ssr/session.js)
+    // and its answer comes to the browser with the page, so the browser asks
+    // only when that is missing. The server itself never asks from here.
+    const isPublic = to.matched.some((record) => record.meta.anonymous);
+    if (authStore.session.st === null && !asking && !ssr) {
+      // A page that is being hydrated is public; a protected one cannot wait
+      // for the mount, because the mount waits for this navigation.
+      asking = Promise.resolve(isPublic ? afterMount : undefined)
+        .then(() => authStore.fetchSession())
+        .catch(() => {
+          // proceed as signed out
+        })
+        .finally(() => {
+          asking = null;
+        });
     }
 
-    const allowAnonymous = to.matched.some((record) => record.meta.anonymous);
-    if (allowAnonymous || authStore.isAuthenticated()) {
+    // Public pages do not wait for the answer: they follow the store.
+    if (isPublic) {
+      return true;
+    }
+    await asking;
+    if (authStore.isAuthorized) {
       return true;
     }
     return {

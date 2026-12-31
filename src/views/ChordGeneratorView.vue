@@ -1,6 +1,6 @@
 <script setup>
 import { LxButton, LxLoaderView, LxRating } from '@akordi/lx-ui';
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 
@@ -20,7 +20,6 @@ const notificationStore = useNotifyStore();
 const authStore = useAuthStore();
 const settingsStore = useSettingsStore();
 const accountPreferencesStore = useAccountPreferencesStore();
-const isAuthorized = authStore.isAuthenticated();
 
 const loading = ref(true);
 const song = ref({});
@@ -75,7 +74,7 @@ function goToSong() {
 // preferences when signed in.
 async function selectInstrument(instrument) {
   settingsStore.instrument = instrument;
-  if (!isAuthorized) {
+  if (!authStore.isAuthorized) {
     return;
   }
   try {
@@ -99,10 +98,15 @@ async function onRate(value) {
 }
 
 onMounted(async () => {
+  // Who is signed in may become known only after the page has opened.
+  watch(
+    () => authStore.isAuthorized,
+    (signedIn) => {
+      if (signedIn) loadMyRating();
+    },
+    { immediate: true }
+  );
   await loadSong();
-  if (isAuthorized) {
-    await loadMyRating();
-  }
 });
 </script>
 
@@ -133,7 +137,7 @@ onMounted(async () => {
     </div>
 
     <div
-      v-if="isAuthorized"
+      v-if="authStore.isAuthorized"
       style="display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem"
     >
       <span class="lx-label">{{ $t('pages.chordGenerator.rating.yours') }}</span>

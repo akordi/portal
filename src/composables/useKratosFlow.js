@@ -1,5 +1,5 @@
 import { Configuration, FrontendApi } from '@ory/client';
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import useAuthStore from '@/stores/useAuthStore';
@@ -108,11 +108,19 @@ export default function useKratosFlow(type, texts) {
   }
 
   onMounted(async () => {
-    // Signed-out visitors see these pages without the menu.
     const view = useViewStore();
+    const auth = useAuthStore();
     view.showBack();
-    if (useAuthStore().isAuthorized) view.showNavBar();
-    else view.hideNavBar();
+    // Signed-out visitors see these pages without the menu. Who is signed in may
+    // become known only after the page has opened.
+    watch(
+      () => auth.isAuthorized,
+      (signedIn) => {
+        if (signedIn) view.showNavBar();
+        else view.hideNavBar();
+      },
+      { immediate: true }
+    );
     await load();
   });
 

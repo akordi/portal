@@ -55,7 +55,6 @@ describe('fetchSession', () => {
   it('is signed out with an unknown state until the session is fetched', () => {
     expect(store.session.st).toBeNull();
     expect(store.isAuthorized).toBe(false);
-    expect(store.isAuthenticated()).toBe(false);
   });
 
   it('signs in and fills the session from the identity', async () => {
@@ -64,7 +63,6 @@ describe('fetchSession', () => {
     expect(http).toHaveBeenCalledWith('https://id.test/');
     expect(request.get).toHaveBeenCalledWith('sessions/whoami');
     expect(store.isAuthorized).toBe(true);
-    expect(store.isAuthenticated()).toBe(true);
     expect(store.fullName).toBe('Anna Singer');
     expect(store.showSessionEndCountdown).toBe(false);
     expect(store.session).toMatchObject({
@@ -95,6 +93,34 @@ describe('fetchSession', () => {
     await store.fetchSession();
 
     expect(store.isAuthorized).toBe(false);
+  });
+});
+
+describe('fetchSession asked twice at once', () => {
+  it('sends one request and gives both callers the same answer', async () => {
+    request.get.mockResolvedValue({ status: 200, data: whoami });
+
+    const [first, second] = await Promise.all([store.fetchSession(), store.fetchSession()]);
+
+    expect(first).toBe(second);
+    expect(request.get).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('setSession', () => {
+  it('signs in from the answer the server got from Kratos, without a request', () => {
+    store.setSession(whoami);
+
+    expect(store.isAuthorized).toBe(true);
+    expect(store.session).toMatchObject({ st: 'authorized', given_name: 'Anna' });
+    expect(request.get).not.toHaveBeenCalled();
+  });
+
+  it('is signed out, and no longer unknown, when the server found no session', () => {
+    store.setSession(null);
+
+    expect(store.isAuthorized).toBe(false);
+    expect(store.session.st).toBe('none');
   });
 });
 

@@ -6,10 +6,11 @@ import { createMemoryHistory, createRouter } from 'vue-router';
 
 import lv from '@/locales/lv.json';
 
-const { auth, notify, view } = vi.hoisted(() => {
+const { auth, notify, view } = await vi.hoisted(async () => {
+  const { reactive } = await import('vue');
   window.config = { ...window.config, authUrl: 'https://id.test/' };
   return {
-    auth: { isAuthorized: false },
+    auth: reactive({ isAuthorized: false }),
     notify: { pushError: vi.fn(), pushSuccess: vi.fn(), pushInfo: vi.fn(), pushWarning: vi.fn() },
     view: { showBack: vi.fn(), showNavBar: vi.fn(), hideNavBar: vi.fn() },
   };
@@ -151,6 +152,14 @@ describe('loading the flow', () => {
     await open();
     expect(view.showNavBar).toHaveBeenCalledTimes(expected === 'showNavBar' ? 1 : 0);
     expect(view.hideNavBar).toHaveBeenCalledTimes(expected === 'hideNavBar' ? 1 : 0);
+  });
+
+  it('shows the menu once the visitor turns out to be signed in', async () => {
+    await open();
+    expect(view.showNavBar).not.toHaveBeenCalled();
+    auth.isAuthorized = true;
+    await flushPromises();
+    expect(view.showNavBar).toHaveBeenCalledOnce();
   });
 });
 

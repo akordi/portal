@@ -65,7 +65,15 @@ export default defineStore('authStore', () => {
     }
     return service.authorize();
   }
-  async function fetchSession() {
+  /** Takes what the server learned from Kratos: the whoami answer, or null for signed out. */
+  function setSession(whoami) {
+    if (whoami) {
+      fillSession(whoami);
+    } else {
+      $reset();
+    }
+  }
+  async function loadSession() {
     try {
       const resp = await service.session();
       if (resp.status === 200) {
@@ -76,6 +84,14 @@ export default defineStore('authStore', () => {
       throw err;
     }
     return session.value;
+  }
+  // Callers that ask while a request is on its way share its answer.
+  let loading = null;
+  function fetchSession() {
+    loading ??= loadSession().finally(() => {
+      loading = null;
+    });
+    return loading;
   }
   async function extendSession() {
     try {
@@ -108,9 +124,9 @@ export default defineStore('authStore', () => {
     fullName,
     isAuthorized,
     fetchSession,
+    setSession,
     login,
     extendSession,
-    isAuthenticated: () => isAuthorized.value,
     logout,
     $reset,
     clearReturnPath,
