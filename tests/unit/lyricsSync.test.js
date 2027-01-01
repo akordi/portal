@@ -117,6 +117,17 @@ describe('cueWindows', () => {
     expect(starts(windows.slice(1))).toEqual([6, 8, 10, 12, 14, 16, 18, 20, 22]);
   });
 
+  it('leaves a repeated sheet chord untimed when it may or may not share a recording chord', () => {
+    // The second B fits the first recording B or the one after the C.
+    const rows = sheetRows(
+      '<b>B</b>\nla\n<b>B</b>\nla\n<b>B</b> <b>B</b> <b>A</b> <b>E</b> <b>F</b> <b>G</b> <b>D</b> <b>Em</b> <b>Am</b> <b>Dm</b>\nla'
+    );
+    const recording = timeline(['B', 'C', 'B', 'A', 'E', 'F', 'G', 'D', 'Em', 'Am', 'Dm']);
+    const windows = cueWindows(rows, recording);
+    expect(windows[1]).toBeNull();
+    expect(windows.filter(Boolean)).toHaveLength(11);
+  });
+
   it('does not count bold text that is not a chord', () => {
     const rows = sheetRows('<b>Piedz.</b>\n<b>D</b> <b>G</b>\nla la');
     expect(cueWindows(rows, timeline(['D', 'G']))).toEqual([
