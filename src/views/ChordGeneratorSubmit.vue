@@ -8,7 +8,7 @@ import {
   LxTextInput,
   lxDateUtils,
 } from '@akordi/lx-ui';
-import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import useVuelidate from '@vuelidate/core';
@@ -25,7 +25,6 @@ const router = useRouter();
 const viewStore = useViewStore();
 const notificationStore = useNotifyStore();
 const authStore = useAuthStore();
-const isAuthorized = authStore.isAuthenticated();
 
 const withI18nMessage = validations.createI18nMessage({ t: $t });
 const required = withI18nMessage(validations.required);
@@ -401,7 +400,7 @@ function actionClicked(actionName) {
   }
 }
 
-onMounted(async () => {
+onMounted(() => {
   viewStore.title = $t('pages.chordGenerator.submitTitle');
   viewStore.description = '';
   viewStore.goBack = true;
@@ -415,10 +414,16 @@ onMounted(async () => {
   if (route.query.title) {
     item.value.title = String(route.query.title);
   }
-  if (isAuthorized) {
-    await Promise.all([loadQueue(), loadLimit()]);
-    await guessArtistTitle();
-  }
+  // Who is signed in may become known only after the page has opened.
+  watch(
+    () => authStore.isAuthorized,
+    async (signedIn) => {
+      if (!signedIn) return;
+      await Promise.all([loadQueue(), loadLimit()]);
+      await guessArtistTitle();
+    },
+    { immediate: true }
+  );
 });
 
 onUnmounted(() => {
@@ -428,7 +433,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <template v-if="!isAuthorized">
+  <template v-if="!authStore.isAuthorized">
     <LxRow>
       <LxInfoBox
         :label="$t('pages.chordGenerator.loginRequired.title')"

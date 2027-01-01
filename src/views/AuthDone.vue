@@ -3,7 +3,6 @@ import { onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { LxLoader } from '@akordi/lx-ui';
 import useAuthStore from '@/stores/useAuthStore';
-import useNotifyStore from '@/stores/useNotifyStore';
 import { useI18n } from 'vue-i18n';
 
 import useAppStore from '@/stores/useAppStore';
@@ -12,7 +11,6 @@ const route = useRoute();
 const router = useRouter();
 const appStore = useAppStore();
 const authStore = useAuthStore();
-const notificationStore = useNotifyStore();
 const translate = useI18n();
 /**
  * @type {Record<string, () => {title: string, description: string}>}
@@ -47,19 +45,18 @@ onMounted(async () => {
     appStore.setError(err.title); // ToDo: use description too when error page is ready
     return;
   }
-  await authStore.fetchSession();
-  if (authStore.session.st) {
-    if (authStore.isAuthorized) {
-      const returnPath = await authStore.getReturnPath();
-      if (returnPath && returnPath !== '') {
-        await authStore.clearReturnPath();
-        router.push({ path: returnPath });
-      } else {
-        router.push({ name: 'dashboard' });
-      }
-    } else {
-      notificationStore.pushError(translate.t('lx.shell.notifications.unknownState'));
-    }
+  await authStore.fetchSession().catch(() => {});
+  if (!authStore.isAuthorized) {
+    // Back from Kratos without a session: do not leave the visitor on the loader.
+    router.replace({ name: 'signinError' });
+    return;
+  }
+  const returnPath = await authStore.getReturnPath();
+  if (returnPath) {
+    await authStore.clearReturnPath();
+    router.push(returnPath);
+  } else {
+    router.push({ name: 'dashboard' });
   }
 });
 </script>

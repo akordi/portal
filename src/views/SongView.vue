@@ -61,7 +61,6 @@ const router = useRouter();
 const route = useRoute();
 const appConfig = inject('appConfig', null);
 const authStore = useAuthStore();
-const isAuthorized = authStore.isAuthenticated();
 const addToListModal = ref();
 const createSongbookModal = ref();
 const authRequiredModal = ref();
@@ -275,7 +274,7 @@ function applyTranspose(offset) {
 }
 
 async function persistTranspose() {
-  if (!isAuthorized || !item.value.id) {
+  if (!authStore.isAuthorized || !item.value.id) {
     return;
   }
   try {
@@ -288,7 +287,7 @@ async function persistTranspose() {
 async function saveInstrument(instrument) {
   settingsStore.showChords = true;
   settingsStore.instrument = instrument;
-  if (!isAuthorized) {
+  if (!authStore.isAuthorized) {
     return;
   }
   try {
@@ -455,7 +454,7 @@ function redirectToCanonicalSlug(song) {
 // already rendered in its written key.
 async function restoreTransposePreference() {
   const request = loadGeneration;
-  if (!isAuthorized || !item.value.id) {
+  if (!authStore.isAuthorized || !item.value.id) {
     return;
   }
   const { id } = item.value;
@@ -588,7 +587,7 @@ function openCreateSongbookModal() {
 }
 
 function returnToAddToListModal() {
-  if (isAuthorized) {
+  if (authStore.isAuthorized) {
     addToListModal.value?.open();
   }
 }
@@ -599,7 +598,7 @@ async function actionClicked(action) {
   gtagEvent('song_action', { action: actionName, song: songUrlParam.value });
 
   if (actionName === 'addToList') {
-    if (!isAuthorized) {
+    if (!authStore.isAuthorized) {
       authRequiredModal.value.open();
       return;
     }
@@ -706,6 +705,14 @@ async function toggleListSelection(listId, value) {
 if (prefetchedSong) {
   applySong(prefetchedSong);
 }
+
+// Who is signed in may become known only after the song is on the screen.
+watch(
+  () => authStore.isAuthorized,
+  async (signedIn) => {
+    if (signedIn) await restoreTransposePreference();
+  }
+);
 
 onMounted(async () => {
   addEventListeners();

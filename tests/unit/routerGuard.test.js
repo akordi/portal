@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createMemoryHistory, createRouter } from 'vue-router';
 
 const { authStore, appStore, versionCheck } = vi.hoisted(() => ({
-  authStore: { session: {}, isAuthenticated: vi.fn(), fetchSession: vi.fn() },
+  authStore: { session: {}, isAuthorized: false, fetchSession: vi.fn() },
   appStore: {},
   versionCheck: vi.fn(),
 }));
@@ -29,7 +29,8 @@ let router;
 beforeEach(() => {
   vi.resetAllMocks();
   authStore.session = { st: null };
-  authStore.isAuthenticated.mockReturnValue(false);
+  authStore.isAuthorized = false;
+  authStore.fetchSession.mockResolvedValue();
   Object.assign(appStore, { showError: true, error: 'old error' });
   versionCheck.mockResolvedValue(false);
   router = createRouter({
@@ -54,7 +55,7 @@ describe('router guard', () => {
       await router.push(`/${name}?q=1`);
 
       expect(router.currentRoute.value.name).toBe('notAuthorized');
-      expect(router.currentRoute.value.query).toEqual({ returnPath: `/${name}` });
+      expect(router.currentRoute.value.query).toEqual({ returnPath: `/${name}?q=1` });
     }
   );
 
@@ -75,12 +76,19 @@ describe('router guard', () => {
 
   it('opens a private route once the fetched session signs the visitor in', async () => {
     authStore.fetchSession.mockImplementation(async () => {
-      authStore.isAuthenticated.mockReturnValue(true);
+      authStore.isAuthorized = true;
     });
 
     await router.push('/private');
 
     expect(router.currentRoute.value.name).toBe('private');
+  });
+
+  it('opens a public route without asking who is signed in', async () => {
+    await router.push('/public');
+
+    expect(router.currentRoute.value.name).toBe('public');
+    expect(authStore.fetchSession).not.toHaveBeenCalled();
   });
 
   it('does not fetch a session whose state is already known', async () => {
@@ -90,6 +98,22 @@ describe('router guard', () => {
 
     expect(authStore.fetchSession).not.toHaveBeenCalled();
     expect(router.currentRoute.value.name).toBe('notAuthorized');
+  });
+
+  it('does not ask for the session while rendering on the server', async () => {
+    const onServer = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        { path: '/private', name: 'private', component: stub },
+        { path: '/401', name: 'notAuthorized', component: stub, meta: { anonymous: true } },
+      ],
+    });
+    events(onServer, { ssr: true });
+
+    await onServer.push('/private');
+
+    expect(authStore.fetchSession).not.toHaveBeenCalled();
+    expect(onServer.currentRoute.value.name).toBe('notAuthorized');
   });
 
   it('stops before the session check while reloading for a new version', async () => {

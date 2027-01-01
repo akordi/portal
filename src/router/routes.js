@@ -33,8 +33,10 @@ const routes = [
         component: () => import('@/views/SignIn.vue'),
       },
       {
-        path: '/signInError',
-        name: 'signInError',
+        path: '/signin-error',
+        // Kratos was configured with this address before.
+        alias: '/signInError',
+        name: 'signinError',
         component: () => import('@/views/SignInError.vue'),
         meta: {
           title: ' ',

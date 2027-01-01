@@ -25,7 +25,8 @@ export default defineStore('authStore', () => {
   );
   const session = ref({ ...initState });
 
-  const isAuthorized = computed(() => Boolean(session.value.st !== 'none' && session.value.st));
+  // `st` is null until the session is first requested, then 'authorized' or 'none'.
+  const isAuthorized = computed(() => session.value.st === 'authorized');
   const fullName = computed(() => `${session.value.given_name} ${session.value.family_name}`);
   const showSessionEndCountdown = computed(
     () =>
@@ -64,7 +65,15 @@ export default defineStore('authStore', () => {
     }
     return service.authorize();
   }
-  async function fetchSession() {
+  /** Takes what the server learned from Kratos: the whoami answer, or null for signed out. */
+  function setSession(whoami) {
+    if (whoami) {
+      fillSession(whoami);
+    } else {
+      $reset();
+    }
+  }
+  async function loadSession() {
     try {
       const resp = await service.session();
       if (resp.status === 200) {
@@ -75,6 +84,14 @@ export default defineStore('authStore', () => {
       throw err;
     }
     return session.value;
+  }
+  // Callers that ask while a request is on its way share its answer.
+  let loading = null;
+  function fetchSession() {
+    loading ??= loadSession().finally(() => {
+      loading = null;
+    });
+    return loading;
   }
   async function extendSession() {
     try {
@@ -107,9 +124,9 @@ export default defineStore('authStore', () => {
     fullName,
     isAuthorized,
     fetchSession,
+    setSession,
     login,
     extendSession,
-    isAuthenticated: () => isAuthorized.value,
     logout,
     $reset,
     clearReturnPath,

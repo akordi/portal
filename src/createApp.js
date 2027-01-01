@@ -41,7 +41,7 @@ export default function createAppInstance(config, { ssr = false, hydrate = false
   app.provide('appConfig', config);
 
   const router = createAppRouter({ base: routerBaseFor(config), ssr });
-  events(router);
+  events(router, { ssr });
   app.use(router);
 
   // config.defaultLanguage comes from server.mjs's readConfig() on the server

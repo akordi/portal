@@ -151,6 +151,10 @@ watch(
       accountPreferencesStore.$reset();
       return;
     }
+    // The server knows who is signed in but cannot call the API as them.
+    if (typeof window === 'undefined') {
+      return;
+    }
     try {
       await accountPreferencesStore.loadPreferences();
     } catch (err) {

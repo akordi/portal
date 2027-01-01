@@ -62,9 +62,11 @@ vi.mock('@/stores/useViewStore', () => ({
 vi.mock('@/stores/useNotifyStore', () => ({
   default: () => ({ pushError, pushSuccess: vi.fn() }),
 }));
-vi.mock('@/stores/useAuthStore', () => ({
-  default: () => ({ isAuthenticated: () => true, login: vi.fn() }),
-}));
+const authStore = await vi.hoisted(async () => {
+  const { reactive } = await import('vue');
+  return reactive({ isAuthorized: true, login: () => {} });
+});
+vi.mock('@/stores/useAuthStore', () => ({ default: () => authStore }));
 
 const queueSnapshot = (overrides = {}) => ({
   data: {
@@ -87,11 +89,35 @@ beforeEach(() => {
   getMyLimit.mockResolvedValue(limitSnapshot());
   // oEmbed title guess — irrelevant here, always fails silently.
   vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
+  authStore.isAuthorized = true;
 });
 
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
+});
+
+describe('ChordGeneratorSubmit for a visitor whose session is not known yet', () => {
+  it('asks to sign in, then loads the queue once the visitor turns out to be signed in', async () => {
+    authStore.isAuthorized = false;
+    getQueue.mockResolvedValue(queueSnapshot());
+    const wrapper = mount(ChordGeneratorSubmit);
+    await flushPromises();
+
+    expect(getQueue).not.toHaveBeenCalled();
+    expect(wrapper.findComponent({ name: 'LxInfoBox' }).props('label')).toBe(
+      'pages.chordGenerator.loginRequired.title'
+    );
+
+    authStore.isAuthorized = true;
+    await flushPromises();
+
+    expect(getQueue).toHaveBeenCalledTimes(1);
+    expect(getMyLimit).toHaveBeenCalledTimes(1);
+    expect(wrapper.findComponent({ name: 'LxInfoBox' }).props('label')).toBe(
+      'pages.chordGenerator.queue.none'
+    );
+  });
 });
 
 describe('ChordGeneratorSubmit persistent status box', () => {
