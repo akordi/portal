@@ -181,8 +181,12 @@ function rowTabindex(index) {
 .play-along-lyrics-row.is-timed {
   cursor: pointer;
 }
-.play-along-lyrics-row.is-timed:hover {
-  background: var(--color-region-2);
+/* Not on touch screens, where the hover stays on the line last tapped. */
+@media (hover: hover) {
+  .play-along-lyrics-row.is-timed:hover {
+    background: var(--color-region-hover);
+    color: var(--color-region-hover-foreground);
+  }
 }
 .play-along-lyrics-row:focus-visible {
   outline: 2px solid var(--color-brand);
@@ -190,25 +194,40 @@ function rowTabindex(index) {
 }
 .play-along-lyrics-row.is-active {
   background: var(--color-region-2);
+  /* The band reaches a little past the row, clear of the line under the
+     current words, without making the row taller. */
+  box-shadow: 0 0 0 2px var(--color-region-2);
 }
 /* An empty line still takes a line's height. */
 .play-along-lyrics-line {
   min-height: 1.4em;
 }
+.play-along-lyrics-line > span {
+  transition: background-color 0.15s ease;
+}
 .is-chord {
   font-weight: 700;
 }
-/* Same colours as the chord sounding now on the player's timeline. */
+/* The same colours as the chord sounding now on the player's timeline. */
 .is-now {
-  background: var(--color-brand);
-  box-shadow: 0 0 0 1px var(--color-brand);
-  border-radius: 2px;
-  color: var(--color-region);
+  background: var(--color-highlight-background);
+  color: var(--color-highlight-foreground);
+}
+/* The words get the timeline's line as well; under the chord it would sit
+   against the words' highlight. */
+.is-now:not(.is-chord) {
+  /* Room between the words and the line; padding on inline text moves
+     nothing. */
+  padding-bottom: 2px;
+  box-shadow: inset 0 -2px 0 var(--color-brand);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .play-along-lyrics {
     scroll-behavior: auto;
+  }
+  .play-along-lyrics-line > span {
+    transition: none;
   }
 }
 </style>
