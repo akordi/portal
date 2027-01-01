@@ -71,6 +71,21 @@ export function parseChordName(label) {
   return { root, suffix: suffix || '', bass: bass || null };
 }
 
+/**
+ * What a chord recogniser tells apart in a chord: its root pitch and whether
+ * it is minor. 'Hm7' and 'Bm' are the same harmony, and so are 'A#' and 'Bb'.
+ * Null when the label is not a chord.
+ * @param {string} label
+ * @returns {string|null}
+ */
+export function chordHarmony(label) {
+  const parsed = parseChordName(label);
+  if (!parsed) {
+    return null;
+  }
+  return `${NOTE_INDEX[parsed.root]}${/^m(?!aj)/.test(parsed.suffix) ? 'm' : ''}`;
+}
+
 function transposeNote(note, semitones, preferFlats) {
   const index = NOTE_INDEX[note];
   const next = (((index + semitones) % 12) + 12) % 12;

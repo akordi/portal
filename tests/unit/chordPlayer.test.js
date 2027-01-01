@@ -223,6 +223,30 @@ describe('ChordPlayer transpose', () => {
   });
 });
 
+describe('ChordPlayer host content', () => {
+  it('reports the playback time it draws', async () => {
+    const wrapper = await mountPlayer();
+    lastPlayer.getCurrentTime = () => 4.5;
+    lastPlayer.events.onStateChange({ data: 2 });
+    expect(wrapper.emitted('timeupdate').at(-1)).toEqual([4.5]);
+  });
+
+  it('shares its transpose offset with the host view', async () => {
+    const wrapper = await mountPlayer({ hasTranspose: true, transpose: 2 });
+    expect(wrapper.find('.chord-player-transpose-value').text()).toBe('+2');
+    await wrapper.find('#chordPlayerTransposeUp').trigger('click');
+    expect(wrapper.emitted('update:transpose')).toEqual([[3]]);
+  });
+
+  it('shows the host content under the controls', async () => {
+    const wrapper = mount(ChordPlayer, {
+      props: { videoUrl: 'https://youtu.be/abc123def45', segments, duration: 8 },
+      slots: { default: '<p class="host-content">la</p>' },
+    });
+    expect(wrapper.find('.chord-player-controls + .host-content').exists()).toBe(true);
+  });
+});
+
 describe('ChordPlayer timeline', () => {
   const longChord = [
     { start: 0, end: 2, label: 'A' },

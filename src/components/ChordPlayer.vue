@@ -37,7 +37,8 @@ const props = defineProps({
   hasTranspose: { type: Boolean, default: false },
 });
 
-const emit = defineEmits(['update:instrument']);
+// `timeupdate` carries the playback time in seconds, on every frame drawn.
+const emit = defineEmits(['update:instrument', 'timeupdate']);
 
 // Practice speeds the YouTube player reliably supports on any video.
 const PLAYBACK_RATES = [0.5, 0.75, 1];
@@ -78,8 +79,9 @@ const videoId = computed(() => youtubeId(props.videoUrl));
 const playbackRate = ref(1);
 
 // Display transpose in semitones. Affects labels only (timeline + diagrams);
-// timing and playback are untouched.
-const transpose = ref(0);
+// timing and playback are untouched. A model, so the host view can show its
+// own content in the same key.
+const transpose = defineModel('transpose', { type: Number, default: 0 });
 
 const speedOptions = PLAYBACK_RATES.map((rate) => ({ id: String(rate), name: `${rate}×` }));
 
@@ -177,6 +179,7 @@ function render(time) {
     const progress = Math.min(1, Math.max(0, (time - seg.start) / (seg.end - seg.start)));
     block.style.setProperty('--progress', String(progress));
   }
+  emit('timeupdate', time);
 }
 
 function fmt(seconds) {
@@ -411,6 +414,8 @@ onBeforeUnmount(() => {
           <span v-if="capoHint" class="lx-data chord-player-capo-hint">{{ capoHint }}</span>
         </div>
       </div>
+
+      <slot />
     </div>
 
     <!-- Fingering panel: a static reference with one diagram per distinct
