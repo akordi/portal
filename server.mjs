@@ -85,6 +85,8 @@ function looksLikeStaticAsset(path) {
 // not just what gets displayed.
 // On unless explicitly switched off.
 const LYRICS_AUTO_FIT_ENABLED = process.env.LYRICS_AUTO_FIT_ENABLED !== 'false';
+// Off unless explicitly switched on: the profile's link to connected AI apps.
+const MCP_ENABLED = process.env.MCP_ENABLED === 'true';
 
 function readConfig() {
   return {
@@ -100,6 +102,7 @@ function readConfig() {
     environment: process.env.ENVIRONMENT || 'production',
     defaultLanguage: process.env.DEFAULT_LANGUAGE || 'lv',
     lyricsAutoFitEnabled: LYRICS_AUTO_FIT_ENABLED,
+    mcpEnabled: MCP_ENABLED,
     gtagEnabled: false, // SSR never fires analytics
     gtagId: null,
     // Same internal portal-api URL the API proxy below uses — falls back to
@@ -125,6 +128,7 @@ function injectRuntimeConfig(template) {
     '{{ENVIRONMENT}}': process.env.ENVIRONMENT || 'production',
     '{{GTAG_ENABLED}}': process.env.GTAG_ENABLED || 'false',
     '{{LYRICS_AUTO_FIT_ENABLED}}': String(LYRICS_AUTO_FIT_ENABLED),
+    '{{MCP_ENABLED}}': String(MCP_ENABLED),
     '{{GTAG_ID}}': process.env.GTAG_ID || '',
     '{{SERVICE_URL}}': process.env.SERVICE_URL || '/api',
   };
