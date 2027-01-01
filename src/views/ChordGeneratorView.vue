@@ -1,11 +1,16 @@
 <script setup>
 import { LxButton, LxLoaderView, LxRating } from '@akordi/lx-ui';
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, inject, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 
 import ChordPlayer from '@/components/ChordPlayer.vue';
+import PlayAlongLyrics from '@/components/PlayAlongLyrics.vue';
+import akordiService from '@/services/akordiService';
 import chordgenSongService from '@/services/chordgenSongService';
+import chordsService from '@/services/chordsService';
+import configBool from '@/utils/configBool';
+import { activeCueAt, cueWindows, sheetRows } from '@/utils/lyricsSync';
 import useAccountPreferencesStore from '@/stores/useAccountPreferencesStore';
 import useAuthStore from '@/stores/useAuthStore';
 import useNotifyStore from '@/stores/useNotifyStore';
@@ -21,9 +26,31 @@ const authStore = useAuthStore();
 const settingsStore = useSettingsStore();
 const accountPreferencesStore = useAccountPreferencesStore();
 
+const lyricsEnabled = configBool(inject('appConfig', null)?.playAlongLyricsEnabled);
+
 const loading = ref(true);
 const song = ref({});
 const myRating = ref(null);
+
+// Lyrics that follow the playback: only a catalog song has a sheet, and it is
+// shown only when its chords match the recording's (see cueWindows).
+const sheetBody = ref('');
+const transpose = ref(0);
+const activeCue = ref(-1);
+const lyricWindows = computed(() =>
+  sheetBody.value
+    ? cueWindows(sheetRows(chordsService.render(sheetBody.value, 0)), song.value.segments)
+    : null
+);
+const lyricRows = computed(() =>
+  lyricWindows.value ? sheetRows(chordsService.render(sheetBody.value, transpose.value)) : []
+);
+
+function onTimeUpdate(time) {
+  if (lyricWindows.value) {
+    activeCue.value = activeCueAt(lyricWindows.value, time);
+  }
+}
 
 // Only rendered when ratings exist — a "no ratings yet" line next to the
 // rate-this-song control reads oddly, so the average row is simply hidden
@@ -49,6 +76,18 @@ async function loadSong() {
     notificationStore.pushError($t('pages.chordGenerator.errors.loadFailed'));
   } finally {
     loading.value = false;
+  }
+}
+
+async function loadSheet() {
+  if (!lyricsEnabled || !song.value.songUrl) {
+    return;
+  }
+  try {
+    const resp = await akordiService.getSong(song.value.id);
+    sheetBody.value = resp.data.body ?? '';
+  } catch (err) {
+    // The lyrics are an extra — the player works without them.
   }
 }
 
@@ -107,6 +146,7 @@ onMounted(async () => {
     { immediate: true }
   );
   await loadSong();
+  await loadSheet();
 });
 </script>
 
@@ -125,8 +165,12 @@ onMounted(async () => {
       show-diagrams
       has-transpose
       :instrument="settingsStore.instrument"
+      v-model:transpose="transpose"
       @update:instrument="selectInstrument"
-    />
+      @timeupdate="onTimeUpdate"
+    >
+      <PlayAlongLyrics v-if="lyricRows.length" :rows="lyricRows" :active-cue="activeCue" />
+    </ChordPlayer>
 
     <div
       v-if="song.ratingsCount"

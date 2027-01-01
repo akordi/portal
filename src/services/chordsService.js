@@ -1,5 +1,7 @@
 import { Chord, Transposer } from 'chord-transposer';
 
+import chordsAboveLyrics from '@/utils/chordPro';
+
 function hToB(token) {
   return token.replace(/^H/, 'B').replace(/\/H$/, '/B');
 }
@@ -114,6 +116,11 @@ export default {
     } catch (err) {
       return body;
     }
+  },
+
+  /** The sheet as displayed: transposed, with every chord on a line above its lyrics. */
+  render(body, i) {
+    return chordsAboveLyrics(this.transpose(body, i));
   },
 
   extractChords(body) {
