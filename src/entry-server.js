@@ -2,7 +2,6 @@ import { renderToString } from '@vue/server-renderer';
 import createAppInstance, { routerBaseFor } from '@/createApp';
 import createAppRouter from '@/router';
 import { setSsrApiBaseUrl } from '@/services/http';
-import { setSsrApiBaseUrl as setSsrApiBaseUrlAnon } from '@/services/httpAnon';
 import prefetchRoute from '@/ssr/prefetch';
 import { pickTransferredState, serializeState } from '@/ssr/serializeState';
 
@@ -30,7 +29,6 @@ import { pickTransferredState, serializeState } from '@/ssr/serializeState';
  */
 export default async function render(url, config) {
   setSsrApiBaseUrl(config.serviceUrl);
-  setSsrApiBaseUrlAnon(config.serviceUrl);
 
   const { app, router, head, pinia, i18n } = createAppInstance(config, { ssr: true });
 

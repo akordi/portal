@@ -4,26 +4,15 @@ const serviceUrl = '';
 let abortController = null;
 export default {
   parseUrl(url) {
-    const regex = /(\d+).*/;
-    if (!regex.exec(url)) {
-      return null;
-    }
-    return +regex.exec(url)[1];
+    const match = /\d+/.exec(url);
+    return match ? +match[0] : null;
   },
 
   getArtist(id) {
     return http(serviceUrl).get(`/api/v2/artists/${id}`);
   },
 
-  getArtists(reqParams) {
-    let params = reqParams;
-    if (!params) {
-      params = {
-        size: 20,
-        page: 0,
-        sort: 'createdDate,desc',
-      };
-    }
+  getArtists(params) {
     return http(serviceUrl).get('/api/v2/artists', { params });
   },
 
@@ -31,15 +20,7 @@ export default {
     return http(serviceUrl).get('/api/v2/artists/letters');
   },
 
-  getTags(reqParams) {
-    let params = reqParams;
-    if (!params) {
-      params = {
-        size: 20,
-        page: 0,
-        sort: 'title,asc',
-      };
-    }
+  getTags(params) {
     return http(serviceUrl).get('/api/v2/tags', { params });
   },
 
@@ -51,15 +32,7 @@ export default {
     return http(serviceUrl).get('/api/v2/tags/featured');
   },
 
-  getSongs(reqParams) {
-    let params = reqParams;
-    if (!params) {
-      params = {
-        size: 20,
-        page: 0,
-        sort: 'createdDate,desc',
-      };
-    }
+  getSongs(params) {
     return http(serviceUrl).get('/api/v2/songs', { params });
   },
 
