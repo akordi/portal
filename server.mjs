@@ -94,7 +94,7 @@ function readConfig() {
     // cookie switches on asking Kratos for the visitor's session during the
     // render, and AUTH_INTERNAL_URL is where to ask when Kratos is reachable
     // on the internal network (AUTH_URL otherwise).
-    sessionCookieName: process.env.SESSION_COOKIE_NAME || '',
+    sessionCookieName: process.env.AUTH_SESSION_COOKIE_NAME || '',
     authInternalUrl: process.env.AUTH_INTERNAL_URL || '',
     authEnabled: process.env.AUTH_ENABLED === 'true',
     environment: process.env.ENVIRONMENT || 'production',
