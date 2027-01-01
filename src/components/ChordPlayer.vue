@@ -616,22 +616,25 @@ onBeforeUnmount(() => {
   left: calc(var(--progress, 0) * 100%);
 }
 .chord-block.is-past {
-  opacity: 0.4;
+  color: var(--color-label);
 }
 .chord-block.is-active {
-  background: var(--color-brand, #18bc9c);
-  color: var(--color-region, #fff);
+  background: var(--color-highlight-background);
+  box-shadow: inset 0 -3px 0 var(--color-brand);
+  color: var(--color-highlight-foreground);
   font-weight: 700;
+}
+.chord-block.is-active:focus-visible {
+  outline-color: var(--color-highlight-foreground);
 }
 .chord-player-playhead {
   position: absolute;
   top: 0;
   bottom: 0;
   width: 3px;
-  /* Not the brand colour — the active chord block is brand-coloured, so a brand
-     playhead disappears over it. Use the high-contrast data colour with a 1px
-     halo in the surface colour so the line stays crisp over both the track and
-     the active block, in light and dark themes. */
+  /* Not the brand colour, which is too close to the active block's in the
+     dark theme. The data colour with a 1px halo in the surface colour stays
+     crisp over both the track and the active block in every theme. */
   background: var(--color-data, #2b2b2b);
   box-shadow: 0 0 0 1px var(--color-region, #fff);
   left: 0;

@@ -181,8 +181,12 @@ function rowTabindex(index) {
 .play-along-lyrics-row.is-timed {
   cursor: pointer;
 }
-.play-along-lyrics-row.is-timed:hover {
-  background: var(--color-region-2);
+/* Not on touch screens, where the hover stays on the line last tapped. */
+@media (hover: hover) {
+  .play-along-lyrics-row.is-timed:hover {
+    background: var(--color-region-hover);
+    color: var(--color-region-hover-foreground);
+  }
 }
 .play-along-lyrics-row:focus-visible {
   outline: 2px solid var(--color-brand);
@@ -198,12 +202,11 @@ function rowTabindex(index) {
 .is-chord {
   font-weight: 700;
 }
-/* Same colours as the chord sounding now on the player's timeline. */
+/* The same mark as the chord sounding now on the player's timeline. */
 .is-now {
-  background: var(--color-brand);
-  box-shadow: 0 0 0 1px var(--color-brand);
-  border-radius: 2px;
-  color: var(--color-region);
+  background: var(--color-highlight-background);
+  box-shadow: inset 0 -2px 0 var(--color-brand);
+  color: var(--color-highlight-foreground);
 }
 
 @media (prefers-reduced-motion: reduce) {
