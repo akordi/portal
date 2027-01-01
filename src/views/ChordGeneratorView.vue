@@ -40,11 +40,16 @@ const lyricRows = computed(() =>
 );
 
 const player = ref(null);
+const lyricsPanel = ref(null);
 
 const cueStarts = computed(() => (lyrics.value?.cues ?? []).map((cue) => cue?.start ?? null));
 
 function playFrom(time) {
   player.value.seekTo(time);
+}
+
+function onPlay() {
+  lyricsPanel.value?.bringIntoView();
 }
 
 function onTimeUpdate(time) {
@@ -157,9 +162,11 @@ onMounted(async () => {
       v-model:transpose="transpose"
       @update:instrument="selectInstrument"
       @timeupdate="onTimeUpdate"
+      @play="onPlay"
     >
       <PlayAlongLyrics
         v-if="lyricRows.length"
+        ref="lyricsPanel"
         :rows="lyricRows"
         :active-cue="activeCue"
         :cue-starts="cueStarts"

@@ -21,7 +21,7 @@ vi.mock('@/components/ChordPlayer.vue', () => ({
   default: {
     name: 'ChordPlayer',
     props: ['segments', 'transpose'],
-    emits: ['timeupdate', 'update:transpose'],
+    emits: ['timeupdate', 'update:transpose', 'play'],
     methods: { seekTo: (...args) => seekTo(...args) },
     template: '<div><slot /></div>',
   },
@@ -246,6 +246,18 @@ describe('ChordGeneratorView lyrics', () => {
     const wrapper = await mountView({ song: { id: 'uuid', segments } });
     expect(wrapper.findComponent({ name: 'ChordPlayer' }).exists()).toBe(true);
     expect(wrapper.findComponent(PlayAlongLyrics).exists()).toBe(false);
+  });
+
+  it('brings the lyrics into view when playback starts', async () => {
+    const wrapper = await mountView();
+    const panel = wrapper.find('.play-along-lyrics').element;
+    panel.scrollIntoView = vi.fn();
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+
+    wrapper.findComponent({ name: 'ChordPlayer' }).vm.$emit('play');
+
+    expect(panel.scrollIntoView).toHaveBeenCalledWith({ block: 'nearest', behavior: 'smooth' });
+    vi.unstubAllGlobals();
   });
 
   it('stays off when the feature is switched off', async () => {

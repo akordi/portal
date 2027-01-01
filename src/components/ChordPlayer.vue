@@ -38,7 +38,7 @@ const props = defineProps({
 });
 
 // `timeupdate` carries the playback time in seconds, on every frame drawn.
-const emit = defineEmits(['update:instrument', 'timeupdate']);
+const emit = defineEmits(['update:instrument', 'timeupdate', 'play']);
 
 // Practice speeds the YouTube player reliably supports on any video.
 const PLAYBACK_RATES = [0.5, 0.75, 1];
@@ -266,6 +266,7 @@ async function build() {
         // 1 = playing; otherwise hold the timeline where the player stopped.
         if (event.data === 1) {
           startFrames();
+          emit('play');
         } else {
           stopFrames();
           render(playerTime());

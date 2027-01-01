@@ -65,6 +65,14 @@ function moveFocus(index, step) {
   }
 }
 
+// Scrolls the page just far enough to show the whole panel.
+function bringIntoView() {
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  panel.value.scrollIntoView({ block: 'nearest', behavior: reducedMotion ? 'auto' : 'smooth' });
+}
+
+defineExpose({ bringIntoView });
+
 const activeRow = computed(() =>
   props.activeCue < 0
     ? -1
@@ -153,6 +161,7 @@ function rowTabindex(index) {
   max-height: min(24rem, 45vh);
   overflow: auto;
   scroll-behavior: smooth;
+  scroll-margin-bottom: var(--space-0500);
   padding: var(--space-0500);
   border: 1px solid var(--color-chrome);
   border-radius: 8px;
