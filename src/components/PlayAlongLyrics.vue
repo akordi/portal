@@ -204,6 +204,9 @@ function rowTabindex(index) {
 }
 /* The same mark as the chord sounding now on the player's timeline. */
 .is-now {
+  /* Room between the words and the line under them; padding on inline text
+     moves nothing. */
+  padding-bottom: 2px;
   background: var(--color-highlight-background);
   box-shadow: inset 0 -2px 0 var(--color-brand);
   color: var(--color-highlight-foreground);
