@@ -101,12 +101,20 @@ describe('cueWindows', () => {
     expect(starts(cueWindows(rows, timeline(['D', 'G', 'A', 'D'])))).toEqual([0, 2, 4]);
   });
 
-  it('places written sections on the first matching ones of a longer recording', () => {
+  it('gives up when the recording plays a section once more than written, at an unknown place', () => {
     const block = '<b>G</b> <b>D</b>\nla la\n<b>A</b> <b>D</b>\nla la\n';
     const recording = timeline(Array(5).fill(['G', 'D', 'A', 'D']).flat());
-    expect(starts(cueWindows(sheetRows(block.repeat(4)), recording))).toEqual(
-      Array.from({ length: 16 }, (unused, n) => n * 2)
+    expect(cueWindows(sheetRows(block.repeat(4)), recording)).toBeNull();
+  });
+
+  it('leaves a sheet chord that fits two places equally well without a time', () => {
+    const rows = sheetRows(
+      '<b>C</b>\nla\n<b>E</b> <b>F</b> <b>G</b> <b>A</b> <b>Dm</b> <b>Em</b> <b>Am</b> <b>Gm</b> <b>Fm</b>\nla'
     );
+    const recording = timeline(['C', 'D', 'C', 'E', 'F', 'G', 'A', 'Dm', 'Em', 'Am', 'Gm', 'Fm']);
+    const windows = cueWindows(rows, recording);
+    expect(windows[0]).toBeNull();
+    expect(starts(windows.slice(1))).toEqual([6, 8, 10, 12, 14, 16, 18, 20, 22]);
   });
 
   it('does not count bold text that is not a chord', () => {

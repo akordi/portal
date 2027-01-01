@@ -91,9 +91,14 @@ function grid(rows, columns, value) {
 }
 
 // For every sheet chord, the index of the recording chord it is matched to
-// (-1 for none): the in-order matching with the best score. A run of the same
-// chord in the sheet may share one recording chord, since a recogniser hears
-// a repeated chord as one long one.
+// (-1 for none), in the in-order matching with the best score. A run of the
+// same chord in the sheet may share one recording chord, since a recogniser
+// hears a repeated chord as one long one.
+//
+// Several matchings can score the same: a recording that plays a section
+// once more than the sheet writes it does not say which time is left out. A
+// sheet chord that the earliest and the latest of them place differently is
+// left unmatched.
 function matchChords(written, heard) {
   const n = written.length;
   const m = heard.length;
@@ -119,27 +124,35 @@ function matchChords(written, heard) {
     }
   }
 
-  // Walk back from the end; of equally good matchings the earliest wins, so
-  // a repeated section is highlighted the first time it is sung.
-  const heardIndex = new Array(n).fill(-1);
-  let i = n;
-  let j = m;
-  let inRun = false;
-  while (i > 0 && j > 0) {
-    if (!inRun && best[i][j] === best[i][j - 1] - gapCost(i)) {
-      j -= 1;
-    } else if (inRun || best[i][j] === matched[i][j]) {
-      heardIndex[i - 1] = j - 1;
-      inRun = shared[i][j];
-      if (!inRun) {
+  // Walks a best matching back from the end. Where it may either match or
+  // pass over a recording chord, matching there gives the latest matching
+  // and passing over gives the earliest.
+  const walkBack = (latest) => {
+    const heardIndex = new Array(n).fill(-1);
+    let i = n;
+    let j = m;
+    let inRun = false;
+    while (i > 0 && j > 0) {
+      const canMatch = inRun || best[i][j] === matched[i][j];
+      const canPass = !inRun && best[i][j] === best[i][j - 1] - gapCost(i);
+      if (canPass && !(latest && canMatch)) {
         j -= 1;
+      } else if (canMatch) {
+        heardIndex[i - 1] = j - 1;
+        inRun = shared[i][j];
+        if (!inRun) {
+          j -= 1;
+        }
+        i -= 1;
+      } else {
+        i -= 1;
       }
-      i -= 1;
-    } else {
-      i -= 1;
     }
-  }
-  return heardIndex;
+    return heardIndex;
+  };
+
+  const latest = walkBack(true);
+  return walkBack(false).map((index, cue) => (index === latest[cue] ? index : -1));
 }
 
 /**
