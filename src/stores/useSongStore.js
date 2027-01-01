@@ -19,6 +19,8 @@ export default defineStore('songStore', () => {
     const id = akordiService.parseUrl(urlParam);
     generation += 1;
     const request = generation;
+    // They belong to the previous song, and would outlive a failed load.
+    relatedSongs.value = [];
     const resp = await akordiService.getSong(id);
     if (request === generation) song.value = resp.data;
     return resp.data;

@@ -105,6 +105,19 @@ describe('late follow-up responses', () => {
     expect(store.relatedSongs).toEqual([]);
   });
 
+  it('drops related songs of the previous song when the next one fails to load', async () => {
+    const store = useSongStore();
+    api.getSong.mockResolvedValueOnce({ data: { id: 1 } });
+    await store.load('1');
+    await store.loadRelated(7, 1);
+    expect(store.relatedSongs).toHaveLength(1);
+
+    api.getSong.mockRejectedValueOnce(new Error('Network Error'));
+    await expect(store.load('2')).rejects.toThrow('Network Error');
+
+    expect(store.relatedSongs).toEqual([]);
+  });
+
   it('does not append the next page of a previous tag', async () => {
     api.getTag.mockImplementation(async (id) => ({ data: { id } }));
     const store = useTagStore();
