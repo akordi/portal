@@ -9,15 +9,15 @@ export function setSsrApiBaseUrl(url) {
   ssrBaseUrl = url || '';
 }
 
-export default (baseUri) => {
-  const resolvedBaseUri = baseUri || (typeof window === 'undefined' ? ssrBaseUrl : baseUri);
-  const http = axios.create({
-    baseURL: resolvedBaseUri,
-    withCredentials: true,
+export function createHttp(baseUri, options) {
+  return axios.create({
+    baseURL: baseUri || (typeof window === 'undefined' ? ssrBaseUrl : baseUri),
+    ...options,
     headers: {
       Accept: 'application/json',
       'Content-Type': 'application/json',
     },
   });
-  return http;
-};
+}
+
+export default (baseUri) => createHttp(baseUri, { withCredentials: true });

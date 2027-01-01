@@ -2,7 +2,6 @@ import { renderToString } from '@vue/server-renderer';
 import createAppInstance, { routerBaseFor } from '@/createApp';
 import createAppRouter from '@/router';
 import { setSsrApiBaseUrl } from '@/services/http';
-import { setSsrApiBaseUrl as setSsrApiBaseUrlAnon } from '@/services/httpAnon';
 import prefetchRoute from '@/ssr/prefetch';
 import readSession from '@/ssr/session';
 import { pickTransferredState, serializeState } from '@/ssr/serializeState';
@@ -33,7 +32,6 @@ import useAuthStore from '@/stores/useAuthStore';
  */
 export default async function render(url, config, { cookie } = {}) {
   setSsrApiBaseUrl(config.serviceUrl);
-  setSsrApiBaseUrlAnon(config.serviceUrl);
 
   const { app, router, head, pinia, i18n } = createAppInstance(config, { ssr: true });
 
