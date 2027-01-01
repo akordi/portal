@@ -21,36 +21,50 @@ vi.mock('@/components/ChordPlayer.vue', () => ({
   default: {
     name: 'ChordPlayer',
     props: ['segments', 'transpose'],
-    emits: ['timeupdate', 'update:transpose'],
+    emits: ['timeupdate', 'update:transpose', 'play'],
     methods: { seekTo: (...args) => seekTo(...args) },
     template: '<div><slot /></div>',
   },
 }));
 
 const findOne = vi.fn();
-const getSong = vi.fn();
 vi.mock('@/services/chordgenSongService', () => ({
   default: { findOne: (...args) => findOne(...args) },
-}));
-vi.mock('@/services/akordiService', () => ({
-  default: { getSong: (...args) => getSong(...args) },
 }));
 
 import ChordGeneratorView from '@/views/ChordGeneratorView.vue';
 import PlayAlongLyrics from '@/components/PlayAlongLyrics.vue';
-import { sheetRows } from '@/utils/lyricsSync';
+
+const chord = (text, cue) => ({ text, cue });
+const plain = (text) => ({ text, cue: null });
+const firstLine = {
+  chords: [plain('   '), chord('D', 0), plain('     '), chord('G', 1)],
+  lyrics: [plain('Lat'), chord('vija, ', 0), chord('Tu', 1)],
+};
+const blankLine = { chords: [], lyrics: [plain('')] };
 
 const segments = [
   { start: 0, end: 2, label: 'D' },
   { start: 2, end: 4, label: 'G' },
   { start: 4, end: 6, label: 'A' },
 ];
-const catalogSong = { id: '5635', songUrl: '5635-Bujans_-_Dzimtas_Majas', segments };
-const body = 'Lat[D]vija, [G]Tu\n\nmana [A]osta';
+const rows = [
+  firstLine,
+  blankLine,
+  { chords: [plain('     '), chord('A', 2)], lyrics: [plain('mana '), chord('osta', 2)] },
+];
+const lyrics = {
+  rows,
+  cues: [
+    { start: 0, end: 2 },
+    { start: 2, end: 4 },
+    { start: 4, end: 6 },
+  ],
+};
+const catalogSong = { id: '5635', songUrl: '5635-Bujans_-_Dzimtas_Majas', segments, lyrics };
 
 async function mountView({ playAlongLyricsEnabled = 'true', song = catalogSong } = {}) {
   findOne.mockResolvedValue({ data: { ...song } });
-  getSong.mockResolvedValue({ data: { body } });
   const wrapper = mount(ChordGeneratorView, {
     global: { provide: { appConfig: { playAlongLyricsEnabled } } },
   });
@@ -61,8 +75,6 @@ async function mountView({ playAlongLyricsEnabled = 'true', song = catalogSong }
 const nowTexts = (wrapper) => wrapper.findAll('.is-now').map((piece) => piece.text());
 
 describe('PlayAlongLyrics', () => {
-  const rows = sheetRows('   <b>D</b>     <b>G</b>\nLatvija, Tu\n\n     <b>A</b>\nmana osta');
-
   it('renders the sheet line by line, chords above the lyrics', () => {
     const wrapper = mount(PlayAlongLyrics, { props: { rows } });
     expect(wrapper.findAll('.play-along-lyrics-line').map((line) => line.text())).toEqual([
@@ -94,10 +106,16 @@ describe('PlayAlongLyrics', () => {
 });
 
 describe('PlayAlongLyrics reader', () => {
-  // Cues: D 0, G 1, Hm 2 (not in the recording), A 3.
-  const rows = sheetRows(
-    '   <b>D</b>     <b>G</b>\nLatvija, Tu\n\n<b>Hm</b>\nkur\n<b>Hm</b>   <b>A</b>\nmana osta'
-  );
+  // Hm (cues 2 and 3) is not in the recording.
+  const rows = [
+    firstLine,
+    blankLine,
+    { chords: [chord('Hm', 2)], lyrics: [chord('kur', 2)] },
+    {
+      chords: [chord('Hm', 3), plain('   '), chord('A', 4)],
+      lyrics: [chord('mana ', 3), chord('osta', 4)],
+    },
+  ];
   const cueStarts = [1, 2, null, null, 7];
   const mountLyrics = () =>
     mount(PlayAlongLyrics, { props: { rows, cueStarts }, attachTo: document.body });
@@ -196,9 +214,8 @@ describe('PlayAlongLyrics reader', () => {
 });
 
 describe('ChordGeneratorView lyrics', () => {
-  it('follows the playback with the catalog song sheet', async () => {
+  it('follows the playback with the lyrics the API sends', async () => {
     const wrapper = await mountView();
-    expect(getSong).toHaveBeenCalledWith('5635');
     const player = wrapper.findComponent({ name: 'ChordPlayer' });
 
     player.vm.$emit('timeupdate', 2.5);
@@ -225,36 +242,29 @@ describe('ChordGeneratorView lyrics', () => {
     expect(nowTexts(wrapper)).toEqual(['E', 'vija,']);
   });
 
-  it('shows no lyrics when the sheet does not match the recording', async () => {
-    const wrapper = await mountView({
-      song: { ...catalogSong, segments: [{ start: 0, end: 2, label: 'F' }] },
-    });
-    expect(wrapper.findComponent(PlayAlongLyrics).exists()).toBe(false);
-  });
-
-  it('keeps the player when the sheet cannot be loaded', async () => {
-    const wrapper = await mountView();
-    getSong.mockRejectedValue(new Error('offline'));
-    const failed = mount(ChordGeneratorView, {
-      global: { provide: { appConfig: { playAlongLyricsEnabled: 'true' } } },
-    });
-    await flushPromises();
-    expect(failed.findComponent({ name: 'ChordPlayer' }).exists()).toBe(true);
-    expect(failed.findComponent(PlayAlongLyrics).exists()).toBe(false);
-    wrapper.unmount();
-  });
-
-  it('asks for no sheet for a generated song, which has none', async () => {
-    getSong.mockClear();
+  it('shows no lyrics for a song the API sends none for', async () => {
     const wrapper = await mountView({ song: { id: 'uuid', segments } });
-    expect(getSong).not.toHaveBeenCalled();
+    expect(wrapper.findComponent({ name: 'ChordPlayer' }).exists()).toBe(true);
     expect(wrapper.findComponent(PlayAlongLyrics).exists()).toBe(false);
+  });
+
+  it('brings the lyrics into view the first time the song plays', async () => {
+    const wrapper = await mountView();
+    const panel = wrapper.find('.play-along-lyrics').element;
+    panel.scrollIntoView = vi.fn();
+    window.matchMedia = () => ({ matches: false });
+    const player = wrapper.findComponent({ name: 'ChordPlayer' });
+
+    player.vm.$emit('play');
+    expect(panel.scrollIntoView).toHaveBeenCalledWith({ block: 'nearest', behavior: 'smooth' });
+
+    player.vm.$emit('play');
+    expect(panel.scrollIntoView).toHaveBeenCalledTimes(1);
+    delete window.matchMedia;
   });
 
   it('stays off when the feature is switched off', async () => {
-    getSong.mockClear();
     const wrapper = await mountView({ playAlongLyricsEnabled: 'false' });
-    expect(getSong).not.toHaveBeenCalled();
     expect(wrapper.findComponent(PlayAlongLyrics).exists()).toBe(false);
   });
 });

@@ -38,7 +38,7 @@ const props = defineProps({
 });
 
 // `timeupdate` carries the playback time in seconds, on every frame drawn.
-const emit = defineEmits(['update:instrument', 'timeupdate']);
+const emit = defineEmits(['update:instrument', 'timeupdate', 'play']);
 
 // Practice speeds the YouTube player reliably supports on any video.
 const PLAYBACK_RATES = [0.5, 0.75, 1];
@@ -266,6 +266,7 @@ async function build() {
         // 1 = playing; otherwise hold the timeline where the player stopped.
         if (event.data === 1) {
           startFrames();
+          emit('play');
         } else {
           stopFrames();
           render(playerTime());
@@ -540,10 +541,6 @@ onBeforeUnmount(() => {
   flex-direction: column;
   min-width: 0;
 }
-.chord-player-track:has(+ *) {
-  border-bottom-left-radius: 0;
-  border-bottom-right-radius: 0;
-}
 .chord-player-timeline > :deep(.chord-player-track + *) {
   /* What a screen has left under the video, the controls and the track. */
   max-height: max(14rem, 60vh - 18rem);
@@ -570,6 +567,11 @@ onBeforeUnmount(() => {
   /* clip, not hidden: focusing an off-screen chord must not scroll the track. */
   overflow: clip;
   box-sizing: border-box;
+}
+/* Joined to the host content under it. */
+.chord-player-track:has(+ *) {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
 }
 .chord-strip {
   position: absolute;

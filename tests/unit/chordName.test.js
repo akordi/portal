@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest';
 import {
-  chordHarmony,
   hasPlayableChords,
   parseChordName,
   transposeChord,
@@ -161,24 +160,5 @@ describe('hasPlayableChords', () => {
     expect(hasPlayableChords(timeline('N', 'N.C.'))).toBe(false);
     expect(hasPlayableChords(timeline('N', 'Am'))).toBe(true);
     expect(hasPlayableChords(undefined)).toBe(false);
-  });
-});
-
-describe('chordHarmony', () => {
-  it('reduces a chord to its root pitch and major or minor', () => {
-    expect(chordHarmony('Am7')).toBe(chordHarmony('Am'));
-    expect(chordHarmony('D/F#')).toBe(chordHarmony('Dsus4'));
-    expect(chordHarmony('Cmaj7')).toBe(chordHarmony('C'));
-    expect(chordHarmony('Am')).not.toBe(chordHarmony('A'));
-  });
-
-  it('treats different spellings of a pitch as the same', () => {
-    expect(chordHarmony('Hm')).toBe(chordHarmony('Bm'));
-    expect(chordHarmony('A#')).toBe(chordHarmony('Bb'));
-  });
-
-  it('is null for what is not a chord', () => {
-    expect(chordHarmony('Piedz.')).toBeNull();
-    expect(chordHarmony('N')).toBeNull();
   });
 });

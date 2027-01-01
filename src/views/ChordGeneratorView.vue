@@ -6,11 +6,9 @@ import { useRoute, useRouter } from 'vue-router';
 
 import ChordPlayer from '@/components/ChordPlayer.vue';
 import PlayAlongLyrics from '@/components/PlayAlongLyrics.vue';
-import akordiService from '@/services/akordiService';
 import chordgenSongService from '@/services/chordgenSongService';
-import chordsService from '@/services/chordsService';
 import configBool from '@/utils/configBool';
-import { activeCueAt, cueWindows, sheetRows } from '@/utils/lyricsSync';
+import { activeCueAt, transposedRows } from '@/utils/playAlongLyrics';
 import useAccountPreferencesStore from '@/stores/useAccountPreferencesStore';
 import useAuthStore from '@/stores/useAuthStore';
 import useNotifyStore from '@/stores/useNotifyStore';
@@ -32,31 +30,37 @@ const loading = ref(true);
 const song = ref({});
 const myRating = ref(null);
 
-// Lyrics that follow the playback: only a catalog song has a sheet, and it is
-// shown only when its chords match the recording's (see cueWindows).
-const sheetBody = ref('');
+// Lyrics that follow the playback: the API sends them for a catalog song
+// whose sheet matches the recording.
 const transpose = ref(0);
 const activeCue = ref(-1);
-const lyricWindows = computed(() =>
-  sheetBody.value
-    ? cueWindows(sheetRows(chordsService.render(sheetBody.value, 0)), song.value.segments)
-    : null
-);
+const lyrics = computed(() => (lyricsEnabled ? (song.value.lyrics ?? null) : null));
 const lyricRows = computed(() =>
-  lyricWindows.value ? sheetRows(chordsService.render(sheetBody.value, transpose.value)) : []
+  lyrics.value ? transposedRows(lyrics.value.rows, transpose.value) : []
 );
 
 const player = ref(null);
+const lyricsPanel = ref(null);
+// The page moves to the lyrics once a song; after that it stays where the
+// reader puts it.
+let lyricsBroughtIntoView = false;
 
-const cueStarts = computed(() => (lyricWindows.value ?? []).map((window) => window?.start ?? null));
+const cueStarts = computed(() => (lyrics.value?.cues ?? []).map((cue) => cue?.start ?? null));
 
 function playFrom(time) {
   player.value.seekTo(time);
 }
 
+function onPlay() {
+  if (!lyricsBroughtIntoView && lyricsPanel.value) {
+    lyricsBroughtIntoView = true;
+    lyricsPanel.value.bringIntoView();
+  }
+}
+
 function onTimeUpdate(time) {
-  if (lyricWindows.value) {
-    activeCue.value = activeCueAt(lyricWindows.value, time);
+  if (lyrics.value) {
+    activeCue.value = activeCueAt(lyrics.value.cues, time);
   }
 }
 
@@ -77,6 +81,7 @@ async function loadSong() {
     loading.value = true;
     const resp = await chordgenSongService.findOne(route.params.id);
     song.value = resp.data;
+    lyricsBroughtIntoView = false;
     viewStore.title = displayTitle.value;
     viewStore.description = '';
     viewStore.goBack = true;
@@ -84,18 +89,6 @@ async function loadSong() {
     notificationStore.pushError($t('pages.chordGenerator.errors.loadFailed'));
   } finally {
     loading.value = false;
-  }
-}
-
-async function loadSheet() {
-  if (!lyricsEnabled || !song.value.songUrl) {
-    return;
-  }
-  try {
-    const resp = await akordiService.getSong(song.value.id);
-    sheetBody.value = resp.data.body ?? '';
-  } catch (err) {
-    // The lyrics are an extra — the player works without them.
   }
 }
 
@@ -154,7 +147,6 @@ onMounted(async () => {
     { immediate: true }
   );
   await loadSong();
-  await loadSheet();
 });
 </script>
 
@@ -177,9 +169,11 @@ onMounted(async () => {
       v-model:transpose="transpose"
       @update:instrument="selectInstrument"
       @timeupdate="onTimeUpdate"
+      @play="onPlay"
     >
       <PlayAlongLyrics
         v-if="lyricRows.length"
+        ref="lyricsPanel"
         :rows="lyricRows"
         :active-cue="activeCue"
         :cue-starts="cueStarts"

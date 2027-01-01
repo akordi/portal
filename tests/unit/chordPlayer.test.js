@@ -231,6 +231,14 @@ describe('ChordPlayer host content', () => {
     expect(wrapper.emitted('timeupdate').at(-1)).toEqual([4.5]);
   });
 
+  it('says when playback starts', async () => {
+    const wrapper = await mountPlayer();
+    lastPlayer.events.onStateChange({ data: 2 });
+    expect(wrapper.emitted('play')).toBeUndefined();
+    lastPlayer.events.onStateChange({ data: 1 });
+    expect(wrapper.emitted('play')).toHaveLength(1);
+  });
+
   it('shares its transpose offset with the host view', async () => {
     const wrapper = await mountPlayer({ hasTranspose: true, transpose: 2 });
     expect(wrapper.find('.chord-player-transpose-value').text()).toBe('+2');

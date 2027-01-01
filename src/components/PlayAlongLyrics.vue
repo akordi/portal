@@ -13,7 +13,7 @@ const { t: $t } = useI18n();
 const emit = defineEmits(['seek']);
 
 const props = defineProps({
-  // Sheet rows from sheetRows() (utils/lyricsSync).
+  // Sheet rows as the API sends them (utils/playAlongLyrics).
   rows: { type: Array, default: () => [] },
   // The cue sounding now, -1 for none.
   activeCue: { type: Number, default: -1 },
@@ -64,6 +64,14 @@ function moveFocus(index, step) {
     panel.value.children[next].focus();
   }
 }
+
+// Scrolls the page just far enough to bring the panel's far edge into view.
+function bringIntoView() {
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  panel.value.scrollIntoView({ block: 'nearest', behavior: reducedMotion ? 'auto' : 'smooth' });
+}
+
+defineExpose({ bringIntoView });
 
 const activeRow = computed(() =>
   props.activeCue < 0
@@ -153,6 +161,7 @@ function rowTabindex(index) {
   max-height: min(24rem, 45vh);
   overflow: auto;
   scroll-behavior: smooth;
+  scroll-margin-bottom: var(--space-0500);
   padding: var(--space-0500);
   border: 1px solid var(--color-chrome);
   border-radius: 8px;
