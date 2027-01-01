@@ -74,6 +74,7 @@ const getEnvVariables = (mode, serving) => {
     VUE_APP_GTAG_ID: env.GTAG_ID,
     VUE_APP_DEFAULT_LANGUAGE: env.DEFAULT_LANGUAGE,
     VUE_APP_LYRICS_AUTO_FIT_ENABLED: env.LYRICS_AUTO_FIT_ENABLED || 'true',
+    VUE_APP_MCP_ENABLED: env.MCP_ENABLED || 'false',
     HTML_LANG: htmlLang(env.DEFAULT_LANGUAGE),
     BASE_PATH: env.BASE_PATH,
     BASE_URL: env.PUBLIC_URL,
@@ -112,6 +113,7 @@ const getEnvVariables = (mode, serving) => {
     envVariables.VUE_APP_DESCRIPTION = '{{APP_DESCRIPTION}}';
     envVariables.VUE_APP_AUTH_ENABLED = '{{AUTH_ENABLED}}';
     envVariables.VUE_APP_LYRICS_AUTO_FIT_ENABLED = '{{LYRICS_AUTO_FIT_ENABLED}}';
+    envVariables.VUE_APP_MCP_ENABLED = '{{MCP_ENABLED}}';
   }
   return envVariables;
 };

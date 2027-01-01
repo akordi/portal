@@ -3,8 +3,9 @@ import useAccountPreferencesStore from '@/stores/useAccountPreferencesStore';
 import useAuthStore from '@/stores/useAuthStore';
 import useNotifyStore from '@/stores/useNotifyStore';
 import useViewStore from '@/stores/useViewStore';
+import configBool from '@/utils/configBool';
 import { LxForm, LxLoaderView, LxRow, LxValuePicker } from '@akordi/lx-ui';
-import { onMounted, ref } from 'vue';
+import { inject, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 
@@ -16,6 +17,8 @@ const notification = useNotifyStore();
 const t = useI18n();
 const viewStore = useViewStore();
 const loading = ref(true);
+// The link to connected AI apps (MCP) is off until the feature is ready.
+const mcpEnabled = configBool(inject('appConfig', null)?.mcpEnabled);
 
 const instrumentOptions = [
   { id: 'guitar', name: t.t('pages.chordsLibrary.showGuitarChords.label') },
@@ -113,9 +116,9 @@ onMounted(() => {
         />
       </LxRow>
 
-      <div class="lx-divider"></div>
+      <div v-if="mcpEnabled" class="lx-divider"></div>
 
-      <LxRow :label="$t('pages.userProfile.connectedApps.label')">
+      <LxRow v-if="mcpEnabled" :label="$t('pages.userProfile.connectedApps.label')">
         <p class="lx-data">
           <a href="https://mcp.akordi.lv/account" target="_blank" rel="noopener noreferrer">
             {{ $t('pages.userProfile.connectedApps.link') }}
