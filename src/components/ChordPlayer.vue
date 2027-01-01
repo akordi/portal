@@ -540,10 +540,6 @@ onBeforeUnmount(() => {
   flex-direction: column;
   min-width: 0;
 }
-.chord-player-track:has(+ *) {
-  border-bottom-left-radius: 0;
-  border-bottom-right-radius: 0;
-}
 .chord-player-timeline > :deep(.chord-player-track + *) {
   /* What a screen has left under the video, the controls and the track. */
   max-height: max(14rem, 60vh - 18rem);
@@ -570,6 +566,11 @@ onBeforeUnmount(() => {
   /* clip, not hidden: focusing an off-screen chord must not scroll the track. */
   overflow: clip;
   box-sizing: border-box;
+}
+/* Joined to the host content under it. */
+.chord-player-track:has(+ *) {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
 }
 .chord-strip {
   position: absolute;

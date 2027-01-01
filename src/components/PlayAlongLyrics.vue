@@ -13,7 +13,7 @@ const { t: $t } = useI18n();
 const emit = defineEmits(['seek']);
 
 const props = defineProps({
-  // Sheet rows from sheetRows() (utils/lyricsSync).
+  // Sheet rows as the API sends them (utils/playAlongLyrics).
   rows: { type: Array, default: () => [] },
   // The cue sounding now, -1 for none.
   activeCue: { type: Number, default: -1 },
