@@ -263,7 +263,7 @@ function artistLink(artist) {
 
 function applyTranspose(offset) {
   bodyTransposedIndex.value = offset;
-  item.value.bodyWithMarkup = chordsService.transpose(item.value.body, bodyTransposedIndex.value);
+  item.value.bodyWithMarkup = chordsService.render(item.value.body, bodyTransposedIndex.value);
   hasChords.value = item.value.bodyWithMarkup?.indexOf('<b>') !== -1;
   if (hasChords.value) {
     chords.value = chordsService.extractChords(item.value.bodyWithMarkup);
