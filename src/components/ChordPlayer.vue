@@ -545,6 +545,8 @@ onBeforeUnmount(() => {
   border-bottom-right-radius: 0;
 }
 .chord-player-timeline > :deep(.chord-player-track + *) {
+  /* What a screen has left under the video, the controls and the track. */
+  max-height: max(14rem, 60vh - 18rem);
   border-top: 0;
   border-top-left-radius: 0;
   border-top-right-radius: 0;

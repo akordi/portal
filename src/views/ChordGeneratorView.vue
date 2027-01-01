@@ -48,12 +48,10 @@ const lyricRows = computed(() =>
 
 const player = ref(null);
 
-// A click on a lyric line plays the song from that line.
-function seekToCue(cue) {
-  const window = lyricWindows.value?.[cue];
-  if (window) {
-    player.value.seekTo(window.start);
-  }
+const cueStarts = computed(() => (lyricWindows.value ?? []).map((window) => window?.start ?? null));
+
+function playFrom(time) {
+  player.value.seekTo(time);
 }
 
 function onTimeUpdate(time) {
@@ -184,7 +182,8 @@ onMounted(async () => {
         v-if="lyricRows.length"
         :rows="lyricRows"
         :active-cue="activeCue"
-        @seek="seekToCue"
+        :cue-starts="cueStarts"
+        @seek="playFrom"
       />
     </ChordPlayer>
 
