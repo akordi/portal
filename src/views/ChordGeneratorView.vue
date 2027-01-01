@@ -41,6 +41,9 @@ const lyricRows = computed(() =>
 
 const player = ref(null);
 const lyricsPanel = ref(null);
+// The page moves to the lyrics once a song; after that it stays where the
+// reader puts it.
+let lyricsBroughtIntoView = false;
 
 const cueStarts = computed(() => (lyrics.value?.cues ?? []).map((cue) => cue?.start ?? null));
 
@@ -49,7 +52,10 @@ function playFrom(time) {
 }
 
 function onPlay() {
-  lyricsPanel.value?.bringIntoView();
+  if (!lyricsBroughtIntoView && lyricsPanel.value) {
+    lyricsBroughtIntoView = true;
+    lyricsPanel.value.bringIntoView();
+  }
 }
 
 function onTimeUpdate(time) {
@@ -75,6 +81,7 @@ async function loadSong() {
     loading.value = true;
     const resp = await chordgenSongService.findOne(route.params.id);
     song.value = resp.data;
+    lyricsBroughtIntoView = false;
     viewStore.title = displayTitle.value;
     viewStore.description = '';
     viewStore.goBack = true;

@@ -65,7 +65,7 @@ function moveFocus(index, step) {
   }
 }
 
-// Scrolls the page just far enough to show the whole panel.
+// Scrolls the page just far enough to bring the panel's far edge into view.
 function bringIntoView() {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   panel.value.scrollIntoView({ block: 'nearest', behavior: reducedMotion ? 'auto' : 'smooth' });

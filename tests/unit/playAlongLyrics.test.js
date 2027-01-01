@@ -248,16 +248,19 @@ describe('ChordGeneratorView lyrics', () => {
     expect(wrapper.findComponent(PlayAlongLyrics).exists()).toBe(false);
   });
 
-  it('brings the lyrics into view when playback starts', async () => {
+  it('brings the lyrics into view the first time the song plays', async () => {
     const wrapper = await mountView();
     const panel = wrapper.find('.play-along-lyrics').element;
     panel.scrollIntoView = vi.fn();
-    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+    window.matchMedia = () => ({ matches: false });
+    const player = wrapper.findComponent({ name: 'ChordPlayer' });
 
-    wrapper.findComponent({ name: 'ChordPlayer' }).vm.$emit('play');
-
+    player.vm.$emit('play');
     expect(panel.scrollIntoView).toHaveBeenCalledWith({ block: 'nearest', behavior: 'smooth' });
-    vi.unstubAllGlobals();
+
+    player.vm.$emit('play');
+    expect(panel.scrollIntoView).toHaveBeenCalledTimes(1);
+    delete window.matchMedia;
   });
 
   it('stays off when the feature is switched off', async () => {
