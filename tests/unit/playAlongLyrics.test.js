@@ -21,10 +21,12 @@ vi.mock('@/components/ChordPlayer.vue', () => ({
     name: 'ChordPlayer',
     props: ['segments', 'transpose'],
     emits: ['timeupdate', 'update:transpose'],
+    methods: { seekTo: (...args) => seekTo(...args) },
     template: '<div><slot /></div>',
   },
 }));
 
+const seekTo = vi.fn();
 const findOne = vi.fn();
 const getSong = vi.fn();
 vi.mock('@/services/chordgenSongService', () => ({
@@ -91,6 +93,37 @@ describe('PlayAlongLyrics', () => {
   });
 });
 
+describe('PlayAlongLyrics reader', () => {
+  const rows = sheetRows('   <b>D</b>     <b>G</b>\nLatvija, Tu\n\n     <b>A</b>\nmana osta');
+
+  it('asks to play from a line that is clicked, by its first chord', async () => {
+    const wrapper = mount(PlayAlongLyrics, { props: { rows } });
+    const lines = wrapper.findAll('.play-along-lyrics-row');
+    await lines[2].trigger('click');
+    await lines[1].trigger('click');
+    expect(wrapper.emitted('seek')).toEqual([[2]]);
+  });
+
+  it('stays where the reader scrolled it, and follows again after a click on a line', async () => {
+    const wrapper = mount(PlayAlongLyrics, { props: { rows }, attachTo: document.body });
+    const panel = wrapper.find('.play-along-lyrics');
+    Object.defineProperty(panel.element, 'clientHeight', { value: 100 });
+    Object.defineProperty(panel.element.children[2], 'offsetTop', { value: 400 });
+    Object.defineProperty(panel.element.children[0], 'offsetTop', { value: 30 });
+
+    await panel.trigger('wheel');
+    await wrapper.setProps({ activeCue: 2 });
+    expect(panel.element.scrollTop).toBe(0);
+
+    await wrapper.findAll('.play-along-lyrics-row')[0].trigger('click');
+    await wrapper.setProps({ activeCue: 0 });
+    expect(panel.element.scrollTop).toBe(0);
+    await wrapper.setProps({ activeCue: 2 });
+    expect(panel.element.scrollTop).toBe(370);
+    wrapper.unmount();
+  });
+});
+
 describe('ChordGeneratorView lyrics', () => {
   it('follows the playback with the catalog song sheet', async () => {
     const wrapper = await mountView();
@@ -104,6 +137,12 @@ describe('ChordGeneratorView lyrics', () => {
     player.vm.$emit('timeupdate', 4);
     await flushPromises();
     expect(nowTexts(wrapper)).toEqual(['A', 'osta']);
+  });
+
+  it('plays from the line that is clicked', async () => {
+    const wrapper = await mountView();
+    await wrapper.findAll('.play-along-lyrics-row')[2].trigger('click');
+    expect(seekTo).toHaveBeenCalledWith(4);
   });
 
   it('shows the sheet in the key the player is transposed to', async () => {

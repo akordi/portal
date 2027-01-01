@@ -275,14 +275,20 @@ async function build() {
   });
 }
 
-function seek(seg) {
+function seekTo(time) {
   if (player && typeof player.seekTo === 'function') {
-    player.seekTo(seg.start, true);
+    player.seekTo(time, true);
     player.playVideo();
-    clock.seekTo(seg.start, performance.now());
-    render(seg.start);
+    clock.seekTo(time, performance.now());
+    render(time);
   }
 }
+
+function seek(seg) {
+  seekTo(seg.start);
+}
+
+defineExpose({ seekTo });
 
 async function seekBy(step) {
   const index = Math.min(props.segments.length - 1, Math.max(0, focusIndex.value + step));
@@ -332,36 +338,6 @@ onBeforeUnmount(() => {
     <div class="chord-player-main">
       <div class="chord-player-stage">
         <div ref="mount" class="chord-player-frame"></div>
-      </div>
-
-      <div class="chord-player-track">
-        <div ref="strip" class="chord-strip">
-          <!-- role=button divs, not <button>: LX UI's button sizing would clamp
-               the proportional width to a minimum square. -->
-          <div
-            v-for="(seg, index) in displaySegments"
-            :key="index"
-            class="chord-block"
-            role="button"
-            :tabindex="index === focusIndex ? 0 : -1"
-            :aria-current="index === activeIndex ? 'time' : undefined"
-            :class="{
-              'is-active': index === activeIndex,
-              'is-past': index < activeIndex,
-              'is-long': isLong(seg),
-            }"
-            :style="blockStyle(seg)"
-            :title="`${seg.label} · ${fmt(seg.end - seg.start)}`"
-            @click="seek(seg)"
-            @keydown.enter.prevent="seek(seg)"
-            @keydown.space.prevent="seek(seg)"
-            @keydown.right.prevent="seekBy(1)"
-            @keydown.left.prevent="seekBy(-1)"
-          >
-            <span class="chord-block-label">{{ seg.label }}</span>
-          </div>
-        </div>
-        <div ref="playhead" class="chord-player-playhead"></div>
       </div>
 
       <!-- Practice controls: playback speed for everyone; transpose (with a
@@ -415,7 +391,39 @@ onBeforeUnmount(() => {
         </div>
       </div>
 
-      <slot />
+      <!-- The timeline and what the host view shows along it, as one block. -->
+      <div class="chord-player-timeline">
+        <div class="chord-player-track">
+          <div ref="strip" class="chord-strip">
+            <!-- role=button divs, not <button>: LX UI's button sizing would clamp
+                 the proportional width to a minimum square. -->
+            <div
+              v-for="(seg, index) in displaySegments"
+              :key="index"
+              class="chord-block"
+              role="button"
+              :tabindex="index === focusIndex ? 0 : -1"
+              :aria-current="index === activeIndex ? 'time' : undefined"
+              :class="{
+                'is-active': index === activeIndex,
+                'is-past': index < activeIndex,
+                'is-long': isLong(seg),
+              }"
+              :style="blockStyle(seg)"
+              :title="`${seg.label} · ${fmt(seg.end - seg.start)}`"
+              @click="seek(seg)"
+              @keydown.enter.prevent="seek(seg)"
+              @keydown.space.prevent="seek(seg)"
+              @keydown.right.prevent="seekBy(1)"
+              @keydown.left.prevent="seekBy(-1)"
+            >
+              <span class="chord-block-label">{{ seg.label }}</span>
+            </div>
+          </div>
+          <div ref="playhead" class="chord-player-playhead"></div>
+        </div>
+        <slot />
+      </div>
     </div>
 
     <!-- Fingering panel: a static reference with one diagram per distinct
@@ -521,6 +529,25 @@ onBeforeUnmount(() => {
   width: 100%;
   max-width: 720px;
   aspect-ratio: 16 / 9;
+}
+/* With host content under the timeline the video gives up height, so that
+   the video, the timeline and that content fit on one screen. */
+.chord-player-main:has(.chord-player-track + *) .chord-player-stage {
+  max-width: min(720px, 38vh * 16 / 9);
+}
+.chord-player-timeline {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.chord-player-track:has(+ *) {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.chord-player-timeline > :deep(.chord-player-track + *) {
+  border-top: 0;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
 }
 .chord-player-frame,
 .chord-player-frame :deep(iframe) {

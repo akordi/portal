@@ -46,6 +46,16 @@ const lyricRows = computed(() =>
   lyricWindows.value ? sheetRows(chordsService.render(sheetBody.value, transpose.value)) : []
 );
 
+const player = ref(null);
+
+// A click on a lyric line plays the song from that line.
+function seekToCue(cue) {
+  const window = lyricWindows.value?.[cue];
+  if (window) {
+    player.value.seekTo(window.start);
+  }
+}
+
 function onTimeUpdate(time) {
   if (lyricWindows.value) {
     activeCue.value = activeCueAt(lyricWindows.value, time);
@@ -159,6 +169,7 @@ onMounted(async () => {
     </div>
 
     <ChordPlayer
+      ref="player"
       :video-url="song.youtubeUrl"
       :segments="song.segments"
       :duration="song.duration"
@@ -169,7 +180,12 @@ onMounted(async () => {
       @update:instrument="selectInstrument"
       @timeupdate="onTimeUpdate"
     >
-      <PlayAlongLyrics v-if="lyricRows.length" :rows="lyricRows" :active-cue="activeCue" />
+      <PlayAlongLyrics
+        v-if="lyricRows.length"
+        :rows="lyricRows"
+        :active-cue="activeCue"
+        @seek="seekToCue"
+      />
     </ChordPlayer>
 
     <div

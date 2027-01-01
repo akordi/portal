@@ -9,6 +9,9 @@ import { useI18n } from 'vue-i18n';
 
 const { t: $t } = useI18n();
 
+// `seek` carries the cue of the line that was clicked.
+const emit = defineEmits(['seek']);
+
 const props = defineProps({
   // Sheet rows from sheetRows() (utils/lyricsSync).
   rows: { type: Array, default: () => [] },
@@ -18,8 +21,25 @@ const props = defineProps({
 
 // Share of the panel's height kept above the line being sung.
 const ACTIVE_ROW_POSITION = 0.3;
+// How long the panel stays where the reader scrolled it before it follows
+// the playback again.
+const READER_SCROLL_HOLD_MS = 5000;
 
 const panel = ref(null);
+let followAfter = 0;
+
+function holdForReader() {
+  followAfter = performance.now() + READER_SCROLL_HOLD_MS;
+}
+
+function firstCue(row) {
+  return row.chords.find((piece) => piece.cue !== null)?.cue;
+}
+
+function seekToRow(row) {
+  followAfter = 0;
+  emit('seek', firstCue(row));
+}
 
 const activeRow = computed(() =>
   props.activeCue < 0
@@ -31,7 +51,7 @@ watch(
   activeRow,
   (index) => {
     const row = panel.value?.children[index];
-    if (row) {
+    if (row && performance.now() >= followAfter) {
       panel.value.scrollTop = row.offsetTop - panel.value.clientHeight * ACTIVE_ROW_POSITION;
     }
   },
@@ -45,12 +65,16 @@ watch(
     class="play-along-lyrics"
     tabindex="0"
     :aria-label="$t('pages.playAlong.lyrics')"
+    @wheel.passive="holdForReader"
+    @touchmove.passive="holdForReader"
+    @keydown="holdForReader"
   >
     <div
       v-for="(row, index) in rows"
       :key="index"
       class="play-along-lyrics-row"
-      :class="{ 'is-active': index === activeRow }"
+      :class="{ 'is-active': index === activeRow, 'is-timed': firstCue(row) !== undefined }"
+      @click="firstCue(row) !== undefined && seekToRow(row)"
     >
       <div v-if="row.chords.length" class="play-along-lyrics-line">
         <span
@@ -76,7 +100,8 @@ watch(
 .play-along-lyrics {
   /* The rows' offsetTop is measured from the panel. */
   position: relative;
-  max-height: min(24rem, 45vh);
+  /* What a screen has left under the player's video, controls and timeline. */
+  max-height: max(14rem, 60vh - 18rem);
   overflow: auto;
   scroll-behavior: smooth;
   padding: var(--space-0500);
@@ -94,6 +119,12 @@ watch(
   min-width: max-content;
   padding: 0 var(--space-0500);
   border-radius: 4px;
+}
+.play-along-lyrics-row.is-timed {
+  cursor: pointer;
+}
+.play-along-lyrics-row.is-timed:hover {
+  background: var(--color-region-2);
 }
 .play-along-lyrics-row.is-active {
   background: var(--color-region-2);
