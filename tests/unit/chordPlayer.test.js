@@ -238,12 +238,21 @@ describe('ChordPlayer host content', () => {
     expect(wrapper.emitted('update:transpose')).toEqual([[3]]);
   });
 
-  it('shows the host content under the controls', async () => {
+  it('lets the host view play from a time of its own', async () => {
+    const wrapper = await mountPlayer();
+    wrapper.vm.seekTo(5);
+    expect(lastPlayer.seekTo).toHaveBeenCalledWith(5, true);
+    expect(lastPlayer.playVideo).toHaveBeenCalled();
+    expect(wrapper.emitted('timeupdate').at(-1)).toEqual([5]);
+  });
+
+  it('shows the host content right under the timeline', async () => {
     const wrapper = mount(ChordPlayer, {
       props: { videoUrl: 'https://youtu.be/abc123def45', segments, duration: 8 },
       slots: { default: '<p class="host-content">la</p>' },
     });
-    expect(wrapper.find('.chord-player-controls + .host-content').exists()).toBe(true);
+    expect(wrapper.find('.chord-player-track + .host-content').exists()).toBe(true);
+    expect(wrapper.find('.chord-player-controls + .chord-player-timeline').exists()).toBe(true);
   });
 });
 

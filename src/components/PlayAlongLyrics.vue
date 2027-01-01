@@ -9,17 +9,61 @@ import { useI18n } from 'vue-i18n';
 
 const { t: $t } = useI18n();
 
+// `seek` carries the time, in seconds, at which the chosen line starts.
+const emit = defineEmits(['seek']);
+
 const props = defineProps({
   // Sheet rows from sheetRows() (utils/lyricsSync).
   rows: { type: Array, default: () => [] },
   // The cue sounding now, -1 for none.
   activeCue: { type: Number, default: -1 },
+  // When each cue starts, in seconds; null for a cue that is not timed.
+  cueStarts: { type: Array, default: () => [] },
 });
 
 // Share of the panel's height kept above the line being sung.
 const ACTIVE_ROW_POSITION = 0.3;
+// How long the panel stays where the reader scrolled it before it follows
+// the playback again.
+const READER_SCROLL_HOLD_MS = 5000;
 
 const panel = ref(null);
+const focusedRow = ref(-1);
+let followAfter = 0;
+
+function holdForReader() {
+  followAfter = performance.now() + READER_SCROLL_HOLD_MS;
+}
+
+// When each row starts: the start of its first timed chord, null when the
+// row has none.
+const rowStarts = computed(() =>
+  props.rows.map((row) => {
+    const timed = row.chords.find(
+      (piece) => piece.cue !== null && props.cueStarts[piece.cue] != null
+    );
+    return timed ? props.cueStarts[timed.cue] : null;
+  })
+);
+
+function seekToRow(index) {
+  if (rowStarts.value[index] !== null) {
+    followAfter = 0;
+    emit('seek', rowStarts.value[index]);
+  }
+}
+
+// The nearest timed row above (step -1) or below (step 1) takes the focus.
+function moveFocus(index, step) {
+  let next = index + step;
+  while (next >= 0 && next < props.rows.length && rowStarts.value[next] === null) {
+    next += step;
+  }
+  if (rowStarts.value[next] != null) {
+    holdForReader();
+    panel.value.children[next].focus();
+  }
+}
 
 const activeRow = computed(() =>
   props.activeCue < 0
@@ -31,26 +75,56 @@ watch(
   activeRow,
   (index) => {
     const row = panel.value?.children[index];
-    if (row) {
+    if (row && performance.now() >= followAfter) {
       panel.value.scrollTop = row.offsetTop - panel.value.clientHeight * ACTIVE_ROW_POSITION;
     }
   },
   { flush: 'post' }
 );
+
+// The one row the Tab key stops at: the focused one, else the line being
+// sung, else the first line that can be played from.
+const tabStop = computed(() => {
+  if (focusedRow.value !== -1) {
+    return focusedRow.value;
+  }
+  return rowStarts.value[activeRow.value] != null
+    ? activeRow.value
+    : rowStarts.value.findIndex((start) => start !== null);
+});
+
+function rowTabindex(index) {
+  if (rowStarts.value[index] === null) {
+    return undefined;
+  }
+  return index === tabStop.value ? 0 : -1;
+}
 </script>
 
 <template>
   <section
     ref="panel"
     class="play-along-lyrics"
-    tabindex="0"
     :aria-label="$t('pages.playAlong.lyrics')"
+    @wheel.passive="holdForReader"
+    @touchmove.passive="holdForReader"
+    @pointerdown="holdForReader"
+    @focusout="focusedRow = -1"
   >
     <div
       v-for="(row, index) in rows"
       :key="index"
       class="play-along-lyrics-row"
-      :class="{ 'is-active': index === activeRow }"
+      :class="{ 'is-active': index === activeRow, 'is-timed': rowStarts[index] !== null }"
+      :role="rowStarts[index] === null ? undefined : 'button'"
+      :tabindex="rowTabindex(index)"
+      :aria-current="index === activeRow ? 'time' : undefined"
+      @click="seekToRow(index)"
+      @keydown.enter.prevent="seekToRow(index)"
+      @keydown.space.prevent="seekToRow(index)"
+      @keydown.down.prevent="moveFocus(index, 1)"
+      @keydown.up.prevent="moveFocus(index, -1)"
+      @focus="focusedRow = index"
     >
       <div v-if="row.chords.length" class="play-along-lyrics-line">
         <span
@@ -94,6 +168,16 @@ watch(
   min-width: max-content;
   padding: 0 var(--space-0500);
   border-radius: 4px;
+}
+.play-along-lyrics-row.is-timed {
+  cursor: pointer;
+}
+.play-along-lyrics-row.is-timed:hover {
+  background: var(--color-region-2);
+}
+.play-along-lyrics-row:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: -2px;
 }
 .play-along-lyrics-row.is-active {
   background: var(--color-region-2);
